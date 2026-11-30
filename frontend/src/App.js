@@ -7,6 +7,7 @@ import SubjectPage from "@/pages/SubjectPage";
 import ViewerPage from "@/pages/ViewerPage";
 import LoginPage from "@/pages/LoginPage";
 import LabPage from "@/pages/LabPage";
+import ImportPage from "@/pages/ImportPage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="/dashboard/:id" element={<ViewerPage />} />
           <Route path="/docente" element={<LoginPage />} />
           <Route path="/docente/laboratorio" element={<LabPage />} />
+          <Route path="/docente/importa" element={<ImportPage />} />
         </Routes>
       </BrowserRouter>
       <Toaster position="bottom-right" richColors />
