@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: "Atkinson Hyperlegible", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: #F6F4EF;
+    color: #0F172A;
+}
+
+.font-display { font-family: "Bricolage Grotesque", sans-serif; }
+.font-mono { font-family: "JetBrains Mono", monospace; }
+
+.paper-grid {
+    background-image:
+        linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+
+::selection { background: #FDE68A; color: #0F172A; }
+
+@layer base {
+    :root {
+        --background: 40 23% 95%;
+        --foreground: 222 47% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222 47% 11%;
+        --primary: 222 47% 11%;
+        --primary-foreground: 0 0% 98%;
+        --secondary: 40 20% 90%;
+        --secondary-foreground: 222 47% 11%;
+        --muted: 40 20% 92%;
+        --muted-foreground: 215 16% 40%;
+        --accent: 40 20% 90%;
+        --accent-foreground: 222 47% 11%;
+        --destructive: 0 72% 51%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 214 20% 85%;
+        --input: 214 20% 80%;
+        --ring: 222 47% 11%;
+        --radius: 0.75rem;
+    }
+}
+
+@layer base {
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+}
