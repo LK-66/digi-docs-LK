@@ -1,3 +1,6 @@
+# Configurazione Netlify (piano gratuito).
+# Frontend: React in frontend/ → frontend/build
+# Backend:  netlify/functions/api.mjs (risponde a /api/*) + netlify/edge-functions/ai-stream.js (/api/ai/stream)
 [build]
   command = "npm run build"
   publish = "frontend/build"
@@ -9,6 +12,12 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+[dev]
+  command = "cd frontend && BROWSER=none PORT=3000 yarn start"
+  targetPort = 3000
+  port = 8888
+
+# Le pagine React (es. /materia/123) vanno sempre su index.html
 [[redirects]]
   from = "/*"
   to = "/index.html"

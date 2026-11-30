@@ -1,0 +1,14 @@
+{
+  "name": "aula-digitale-netlify",
+  "private": true,
+  "type": "module",
+  "description": "Aula Digitale: frontend React + backend Netlify Functions/Blobs",
+  "scripts": {
+    "build": "cd frontend && yarn install --frozen-lockfile --network-timeout 600000 && CI=false yarn build",
+    "seed": "node scripts/build-seed.mjs",
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  }
+}

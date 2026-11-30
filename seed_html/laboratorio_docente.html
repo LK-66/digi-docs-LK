@@ -1,0 +1,1325 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Laboratorio Schede</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+<!-- ====== Stile della dashboard (viene copiato anche nell'HTML esportato) ====== -->
+<style id="dashcss">
+:root{
+  color-scheme:light;
+  --bg:#FCFCFD; --surface:#FFFFFF; --surface-2:#F1F2F6; --ink:#23263A; --ink-2:#5D6278; --line:#E3E5EC;
+  --accent:#4A6FA5; --accent-ink:#FFFFFF; --accent-soft:#EAF0F8;
+  --mark:#FCE9A6; --mark-ink:#3A2E00;
+  --ok:#3E8350; --ok-soft:#E6F3E8; --ko:#B5483D; --ko-soft:#FBE9E6;
+  --c1:#4A6FA5; --c1s:#EEF3FA; --c1b:#D3DFEF;
+  --c2:#5B8A5F; --c2s:#EFF5EE; --c2b:#D3E4D4;
+  --c3:#A5623B; --c3s:#FAF1EA; --c3b:#EFD8C8;
+  --c4:#8A5A8C; --c4s:#F6EFF6; --c4b:#E4D2E5;
+  --c5:#3C8487; --c5s:#EBF5F5; --c5b:#CBE3E4;
+  --c6:#8C7324; --c6s:#F9F4E4; --c6b:#EADFBC;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --r:12px;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+.dz{max-width:980px;margin:0 auto;--tc:var(--c1);--tcs:var(--c1s)}
+.dz *{box-sizing:border-box}
+.dz h1,.dz h2,.dz h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+.dz mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em;border-radius:3px}
+.dz button{font:inherit;cursor:pointer}
+.dz button:focus-visible,.dz input:focus-visible{outline:3px solid var(--tc);outline-offset:2px}
+.dz-head{display:flex;flex-direction:column;gap:.6rem;padding-block:1.4rem .4rem}
+.dz-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.dz-chip{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:.2rem .65rem;border-radius:99px;background:var(--c2s);color:var(--c2)}
+.dz-chip.acc{background:var(--c1s);color:var(--c1)}
+.dz-head h1{font-size:clamp(1.8rem,4.8vw,2.7rem);font-weight:800}
+.dz-head h1 span{background:linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 92%, transparent 92%);padding-inline:.05em}
+.dz-intro{color:var(--ink-2);max-width:65ch;margin:0;font-size:1.05rem}
+.dz-progress{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem;align-items:center}
+.dz-pill{display:flex;align-items:center;gap:.45rem;font-size:.88rem;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:.25rem .75rem .25rem .35rem;font-variant-numeric:tabular-nums}
+.dz-meter{width:46px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.dz-meter i{display:block;height:100%;background:var(--pc,var(--accent));border-radius:99px;transition:width .3s}
+.dz-tabs{display:flex;gap:.35rem;overflow-x:auto;margin-top:1rem;padding-bottom:.2rem;scrollbar-width:thin}
+.dz-tab{--k:var(--c1);--ks:var(--c1s);background:var(--surface);border:2px solid var(--line);padding:.55rem 1rem;font-weight:700;color:var(--ink-2);border-radius:99px;white-space:nowrap;font-size:1rem;display:inline-flex;align-items:center;gap:.4rem}
+.dz-tab:hover{border-color:var(--k);color:var(--k)}
+.dz-tab[aria-selected="true"]{background:var(--k);border-color:var(--k);color:#fff}
+.dz-tab .n{font-weight:700;font-size:.78rem;min-width:1.4em;padding:0 .35em;border-radius:99px;background:var(--ks);color:var(--k);font-variant-numeric:tabular-nums}
+.dz-tab[aria-selected="true"] .n{background:var(--surface);color:var(--k)}
+.dz-panel{padding-block:1.2rem 2rem;display:flex;flex-direction:column;gap:1rem}
+.dz-goals{background:var(--c5s);border:2px solid var(--c5b);border-radius:var(--r);padding:1rem 1.2rem}
+.dz-goals h3{font-size:1rem;color:var(--c5);margin-bottom:.4rem}
+.dz-goals ul{margin:0;padding-left:1.2rem;display:grid;gap:.2rem}
+.dz-sec{--k:var(--c1);--ks:var(--c1s);--kb:var(--c1b);background:var(--ks);border:2px solid var(--kb);border-radius:var(--r);padding:1.1rem 1.2rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem}
+.dz-sec.done{border-color:var(--ok)}
+.dz-sec h2{color:var(--k)}
+.dz-sec.speaking{border-color:var(--k);box-shadow:0 0 0 4px var(--kb)}
+.dz-num{font-family:var(--display);font-weight:800;font-size:1.25rem;color:#fff;background:var(--k);width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.dz-sec h2{font-size:1.25rem;margin-bottom:.35rem}
+.dz-sec p{margin:0;max-width:68ch}
+.dz-text .w{cursor:text;border-radius:3px;transition:background .15s}
+.dz-text .w:hover{background:var(--kb)}
+.dz-text .w.cur{box-shadow:inset 3px 0 0 var(--k);background:var(--kb)}
+.dz-text .w.now{background:var(--k);color:#fff}
+.dz-hint{grid-column:2;font-size:.82rem;color:var(--ink-2);margin-top:.4rem}
+.dz-sec-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.dz-btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:.4rem .85rem;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:.4rem}
+.dz-btn:hover:not(:disabled){border-color:var(--tc);color:var(--tc)}
+.dz-btn:disabled{opacity:.45;cursor:default}
+.dz-btn.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dz-btn.play{background:var(--k,var(--tc));border-color:var(--k,var(--tc));color:#fff}
+.dz-btn.play:hover{color:#fff;filter:brightness(1.08)}
+.dz-search{width:100%;max-width:360px;padding:.6rem .8rem;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit}
+.dz-gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem;margin:0}
+.dz-term{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:.9rem 1rem}
+.dz-term:nth-child(3n+1){--k:var(--c2);--ks:var(--c2s);--kb:var(--c2b)} .dz-term:nth-child(3n+2){--k:var(--c4);--ks:var(--c4s);--kb:var(--c4b)} .dz-term:nth-child(3n){--k:var(--c6);--ks:var(--c6s);--kb:var(--c6b)}
+.dz-term{background:var(--ks)!important;border-color:var(--kb)!important}.dz-term dt{color:var(--k)}
+.dz-term dt{font-family:var(--display);font-weight:700;font-size:1.15rem}
+.dz-term dd{margin:.25rem 0 0}
+.dz-card-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.dz-card{width:100%;max-width:520px;min-height:240px;border:3px solid var(--c3);border-radius:18px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.5rem;gap:.6rem;box-shadow:6px 6px 0 var(--c3s)}
+.dz-card.back{background:var(--c3s)}
+.dz-card small{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c3);font-weight:700}
+.dz-card strong{font-family:var(--display);font-size:clamp(1.3rem,3.5vw,1.8rem);line-height:1.2}
+.dz-card span{font-size:1.15rem}
+.dz-card-nav{display:flex;align-items:center;gap:1rem;font-variant-numeric:tabular-nums}
+.dz-q{background:var(--surface);border:2px solid var(--tcs);border-radius:var(--r);padding:1.1rem 1.2rem}
+.dz-q h3{font-size:1.1rem;margin-bottom:.7rem;font-family:var(--body);font-weight:700}
+.dz-opts{display:grid;gap:.45rem}
+.dz-opt{text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:.6rem .8rem;display:flex;gap:.6rem;align-items:flex-start}
+.dz-opt b{font-family:var(--display);color:var(--tc);background:var(--tcs);border-radius:6px;min-width:1.6em;text-align:center}
+.dz-opt:hover:not(:disabled){border-color:var(--tc)}
+.dz-opt:disabled{cursor:default}
+.dz-opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.dz-opt.wrong{border-color:var(--ko);background:var(--ko-soft)}
+.dz-fb{margin-top:.7rem;padding:.6rem .8rem;border-radius:9px;font-size:.95rem}
+.dz-fb.ok{background:var(--ok-soft);color:var(--ok)}
+.dz-fb.ko{background:var(--ko-soft);color:var(--ko)}
+.dz-fb span{color:var(--ink)}
+.dz-tf{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.dz-tf p{margin:0;flex:1 1 280px;font-weight:700}
+.dz-tf-btns{display:flex;gap:.4rem}
+.dz-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.dz-score{font-family:var(--display);font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums;color:var(--tc)}
+.dz-empty{color:var(--ink-2);font-style:italic}
+.dz.big{font-size:19px}
+/* barra audio */
+.dz-audio{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;margin-top:.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;background:var(--surface);color:var(--ink);border:2px solid var(--c1b);border-radius:14px;padding:.6rem .8rem;box-shadow:0 8px 24px rgba(35,38,58,.12)}
+.dz-audio .lbl{flex:1 1 160px;font-weight:700;font-size:.92rem;min-width:0}
+.dz-audio .lbl small{display:block;font-weight:400;color:var(--ink-2)}
+.dz-audio button{border:0;border-radius:9px;padding:.45rem .8rem;font-weight:700;font-size:.92rem;background:var(--surface-2);color:var(--ink);display:inline-flex;align-items:center;gap:.35rem}
+.dz-audio button.main{background:var(--c1);color:#fff}
+.dz-audio button:hover{filter:brightness(1.07)}
+.dz-bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.dz-bars i{width:3px;background:var(--c1);border-radius:2px;animation:dzb .9s ease-in-out infinite}
+.dz-bars i:nth-child(2){animation-delay:.2s}.dz-bars i:nth-child(3){animation-delay:.4s}
+.dz-bars.paused i{animation:none;height:4px}
+@keyframes dzb{0%,100%{height:4px}50%{height:14px}}
+.dz-fig{grid-column:2;margin:.8rem 0 0}
+.dz-fig img{display:block;max-width:100%;max-height:320px;border-radius:10px;border:2px solid var(--kb,var(--line));background:var(--surface);cursor:zoom-in}
+.dz-fig figcaption{font-size:.85rem;color:var(--ink-2);margin-top:.3rem}
+.dz-info-title{font-size:clamp(1.3rem,3.4vw,1.7rem);color:var(--c6)}
+.dz-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.dz-ic{--k:var(--c1);--ks:var(--c1s);--kb:var(--c1b);background:var(--ks);border:2px solid var(--kb);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.dz-ic .ph{aspect-ratio:4/3;background:var(--surface);display:grid;place-items:center;overflow:hidden;border-bottom:2px solid var(--kb)}
+.dz-ic .ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.dz-ic .big{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,2.8rem);color:var(--k);line-height:1;text-align:center;padding:.6rem}
+.dz-ic .bd{padding:.8rem 1rem 1rem;display:flex;flex-direction:column;gap:.3rem}
+.dz-ic .bd .val{font-family:var(--display);font-weight:800;color:var(--k);font-size:1.3rem;line-height:1.1}
+.dz-ic h3{font-size:1.1rem;color:var(--k)}
+.dz-ic p{margin:0}
+.dz-ic .n{font-family:var(--display);font-weight:800;color:#fff;background:var(--k);border-radius:99px;width:1.7rem;height:1.7rem;display:grid;place-items:center;font-size:.9rem}
+.dz-ic .hd{display:flex;align-items:center;gap:.5rem}
+.dz-lb{position:fixed;inset:0;z-index:30;background:rgba(20,22,40,.82);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.dz-lb img{max-width:100%;max-height:90vh;border-radius:12px;background:#fff}
+@media (max-width:520px){.dz-sec{grid-template-columns:1fr}.dz-sec-actions,.dz-hint,.dz-fig{grid-column:1}}
+@media (prefers-reduced-motion:reduce){.dz *{transition:none!important}.dz-bars i{animation:none;height:10px}}
+</style>
+
+<!-- ====== Motore della dashboard per gli allievi (copiato anche nell'HTML esportato) ====== -->
+<script id="dashjs">
+window.DashRender = (function(){
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>').replace(/\n/g, '<br>');
+  const plain = s => String(s ?? '').replace(/\*\*/g, '');
+  const synth = typeof window.speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' ? window.speechSynthesis : null;
+  const L = ['A','B','C','D','E'];
+  const COL = ['c1','c2','c3','c4','c5','c6'];
+  const TABCOL = { leggi:'c1', info:'c6', glossario:'c2', flashcard:'c3', quiz:'c4', vf:'c5' };
+
+  /* Testo della sezione diviso in parole cliccabili; data-o = posizione nel testo semplice */
+  function wordsHtml(body){
+    let out = '', off = 0;
+    String(body ?? '').split(/(\*\*.+?\*\*)/).forEach(seg => {
+      if (!seg) return;
+      const marked = /^\*\*.+\*\*$/.test(seg);
+      const txt = marked ? seg.slice(2, -2) : seg;
+      let h = '';
+      txt.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) h += tok.includes('\n') ? '<br>'.repeat(Math.min(2, (tok.match(/\n/g)||[]).length)) : ' ';
+        else h += `<span class="w" data-o="${off}">${esc(tok)}</span>`;
+        off += tok.length;
+      });
+      out += marked ? `<mark>${h}</mark>` : h;
+    });
+    return out;
+  }
+  /* Divide il testo in frasi, ognuna con la sua posizione di partenza */
+  function sentences(text, from){
+    const parts = []; const re = /[^.!?;:\n]+[.!?;:]*\s*/g; let m;
+    while ((m = re.exec(text))) { if (m.index + m[0].length <= from) continue; const s = Math.max(m.index, from); const t = text.slice(s, m.index + m[0].length); if (t.trim()) parts.push({ t, o: s }); }
+    return parts;
+  }
+
+  function mount(root, data, opts){
+    opts = opts || {};
+    const IM = opts.images || {};
+    const img = k => (k && IM[k]) ? IM[k] : '';
+    const info = data.infographic || { title:'', items:[] };
+    const st = { tab: opts.tab || 'leggi', read:{}, quiz:{}, tf:{}, card:0, flip:false, q:'', big:false,
+                 cur:{}, sel:null, audio:null, rate:1 };
+    const tabs = [
+      ['leggi','Leggi', (data.sections||[]).length],
+      ['info','Infografica', (info.items||[]).length],
+      ['glossario','Glossario', (data.glossary||[]).length],
+      ['flashcard','Flashcard', (data.flashcards||[]).length],
+      ['quiz','Quiz', (data.quiz||[]).length],
+      ['vf','Vero o falso', (data.truefalse||[]).length]
+    ].filter(t => t[2] > 0);
+    if (!tabs.find(t => t[0] === st.tab) && tabs.length) st.tab = tabs[0][0];
+
+    /* ---------- Audio ---------- */
+    let voice = null;
+    function pickVoice(){ if (!synth) return; const v = synth.getVoices(); voice = v.find(x => /^it[-_]CH/i.test(x.lang)) || v.find(x => /^it/i.test(x.lang)) || null; }
+    if (synth){ pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch(_){} }
+
+    function stopAudio(silent){
+      if (synth) synth.cancel();
+      st.audio = null;
+      if (!silent) { paintAudio(); paintWords(); }
+    }
+    function speakSection(i, from, only){
+      if (!synth) return;
+      synth.cancel();
+      const s = data.sections[i]; const text = plain(s.body);
+      let parts;
+      if (only) parts = [{ t: only.text, o: only.o }];
+      else parts = sentences(text, from || 0);
+      if (!from && !only) parts.unshift({ t: plain(s.title) + '. ', o: -1 });
+      const token = {}; st.audio = { sec: i, paused: false, pos: from || 0, token, label: only ? 'la parte selezionata' : (from ? 'da «' + (text.slice(from).split(/\s/)[0] || '') + '»' : 'dall’inizio') };
+      parts.forEach((p, k) => {
+        const u = new SpeechSynthesisUtterance(p.t);
+        u.lang = voice ? voice.lang : 'it-IT'; if (voice) u.voice = voice; u.rate = st.rate;
+        u.onstart = () => { if (st.audio && st.audio.token === token && p.o >= 0) { st.audio.pos = p.o; paintWords(); } };
+        u.onboundary = e => { if (st.audio && st.audio.token === token && p.o >= 0 && e.name !== 'sentence') { st.audio.pos = p.o + e.charIndex; paintWords(); } };
+        if (k === parts.length - 1) u.onend = () => { if (st.audio && st.audio.token === token) { st.audio = null; paintAudio(); paintWords(); } };
+        u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled' && st.audio && st.audio.token === token) { st.audio = null; paintAudio(); paintWords(); } };
+        synth.speak(u);
+      });
+      paintAudio(); paintWords();
+    }
+    function togglePause(){
+      if (!st.audio || !synth) return;
+      if (st.audio.paused) { synth.resume(); st.audio.paused = false; }
+      else { synth.pause(); st.audio.paused = true; }
+      paintAudio(); paintSecButtons();
+    }
+    function setRate(){
+      st.rate = st.rate === 1 ? 0.75 : 1;
+      if (st.audio) { const a = st.audio; speakSection(a.sec, Math.max(0, a.pos)); }
+      else paintAudio();
+    }
+    function paintAudio(){
+      const bar = root.querySelector('.dz-audio');
+      if (!bar) return;
+      const a = st.audio;
+      if (!a) { bar.hidden = true; paintSecButtons(); return; }
+      const s = data.sections[a.sec];
+      bar.hidden = false;
+      bar.innerHTML = `<span class="dz-bars ${a.paused?'paused':''}" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="lbl">${a.paused?'In pausa':'Sto leggendo'}: ${esc(s.title)}<small>${esc(a.label)}</small></span>
+        <button class="main" data-apause>${a.paused?'▶ Riprendi':'❚❚ Pausa'}</button>
+        <button data-astop>■ Stop</button>
+        <button data-arate title="Cambia velocità">${st.rate===1?'Velocità normale':'Velocità lenta'}</button>`;
+      paintSecButtons();
+    }
+    function paintSecButtons(){
+      root.querySelectorAll('.dz-sec').forEach(el => {
+        const i = +el.dataset.sec, a = st.audio, b = el.querySelector('[data-speak]');
+        el.classList.toggle('speaking', !!a && a.sec === i);
+        if (!b) return;
+        const c = st.cur[i];
+        if (a && a.sec === i) { b.textContent = a.paused ? '▶ Riprendi' : '❚❚ Pausa'; b.classList.add('play'); }
+        else { b.classList.remove('play'); b.textContent = st.sel && st.sel.sec === i ? '▶ Ascolta la selezione' : (c !== undefined ? '▶ Ascolta da qui' : '▶ Ascolta'); }
+        const stop = el.querySelector('[data-stop]'); if (stop) stop.hidden = !(a && a.sec === i);
+      });
+    }
+    function paintWords(){
+      root.querySelectorAll('.dz-sec').forEach(el => {
+        const i = +el.dataset.sec, a = st.audio;
+        const ws = el.querySelectorAll('.w');
+        let nowEl = null;
+        ws.forEach(w => { w.classList.remove('now'); w.classList.toggle('cur', st.cur[i] !== undefined && +w.dataset.o === st.cur[i] && !(a && a.sec === i)); });
+        if (a && a.sec === i && a.pos >= 0) { ws.forEach(w => { if (+w.dataset.o <= a.pos) nowEl = w; }); if (nowEl) nowEl.classList.add('now'); }
+      });
+    }
+
+    const count = o => Object.keys(o).length;
+    const quizOk = () => Object.entries(st.quiz).filter(([i,v]) => data.quiz[i] && v === data.quiz[i].answer).length;
+    const tfOk = () => Object.entries(st.tf).filter(([i,v]) => data.truefalse[i] && v === !!data.truefalse[i].answer).length;
+    const pill = (label, done, tot, c) => tot ? `<span class="dz-pill"><span class="dz-meter" style="--pc:var(--${c})"><i style="width:${Math.round(done/tot*100)}%"></i></span>${label} ${done}/${tot}</span>` : '';
+
+    function panel(){
+      const t = st.tab;
+      if (t === 'leggi'){
+        let h = '';
+        if ((data.objectives||[]).length) h += `<div class="dz-goals"><h3>Alla fine di questa scheda saprai…</h3><ul>${data.objectives.map(o=>`<li>${rich(o)}</li>`).join('')}</ul></div>`;
+        h += data.sections.map((s,i) => { const c = COL[i % COL.length]; return `<article class="dz-sec ${st.read[i]?'done':''}" data-sec="${i}" style="--k:var(--${c});--ks:var(--${c}s);--kb:var(--${c}b)">
+          <div class="dz-num">${i+1}</div>
+          <div><h2>${esc(s.title)}</h2><p class="dz-text">${wordsHtml(s.body)}</p></div>
+          ${img(s.image) ? `<figure class="dz-fig"><img src="${img(s.image)}" alt="${esc(s.imageAlt || s.title)}" data-zoom>${s.imageAlt?`<figcaption>${esc(s.imageAlt)}</figcaption>`:''}</figure>` : ''}
+          ${synth ? `<p class="dz-hint">Clicca su una parola per ascoltare da lì, oppure seleziona una parte del testo.</p>` : ''}
+          <div class="dz-sec-actions">
+            ${synth ? `<button class="dz-btn" data-speak="${i}">▶ Ascolta</button><button class="dz-btn" data-stop="${i}" hidden>■ Stop</button>` : ''}
+            <button class="dz-btn ${st.read[i]?'on':''}" data-read="${i}" aria-pressed="${!!st.read[i]}">${st.read[i]?'✓ Letto':'Segna come letto'}</button>
+          </div></article>`; }).join('');
+        return h;
+      }
+      if (t === 'info'){
+        return `${info.title ? `<h2 class="dz-info-title">${esc(info.title)}</h2>` : ''}
+          <div class="dz-info">${info.items.map((it,i) => { const c = COL[i % COL.length]; const src = img(it.image);
+            return `<article class="dz-ic" style="--k:var(--${c});--ks:var(--${c}s);--kb:var(--${c}b)">
+              ${src ? `<div class="ph"><img src="${src}" alt="${esc(it.title)}" data-zoom></div>` : (it.value ? `<div class="ph"><span class="big">${esc(it.value)}</span></div>` : '')}
+              <div class="bd"><div class="hd"><span class="n">${i+1}</span><h3>${esc(it.title)}</h3></div>
+              ${src && it.value ? `<span class="val">${esc(it.value)}</span>` : ''}
+              <p>${rich(it.text)}</p></div></article>`; }).join('')}</div>`;
+      }
+      if (t === 'glossario'){
+        const q = st.q.toLowerCase();
+        const items = data.glossary.filter(g => !q || (g.term+' '+g.def).toLowerCase().includes(q));
+        return `<input class="dz-search" id="dz-search" type="search" placeholder="Cerca una parola…" value="${esc(st.q)}" aria-label="Cerca nel glossario">
+          <dl class="dz-gloss">${items.map(g=>`<div class="dz-term"><dt>${esc(g.term)}</dt><dd>${rich(g.def)}</dd></div>`).join('') || '<p class="dz-empty">Nessuna parola trovata.</p>'}</dl>`;
+      }
+      if (t === 'flashcard'){
+        const c = data.flashcards[st.card];
+        return `<div class="dz-card-wrap">
+          <button class="dz-card ${st.flip?'back':''}" data-flip aria-label="Gira la carta">
+            ${st.flip ? `<small>Risposta</small><span>${rich(c.back)}</span>` : `<small>Domanda · tocca per girare</small><strong>${rich(c.front)}</strong>`}
+          </button>
+          <div class="dz-card-nav"><button class="dz-btn" data-card="-1" ${st.card===0?'disabled':''}>← Prima</button>
+          <span>${st.card+1} / ${data.flashcards.length}</span>
+          <button class="dz-btn" data-card="1" ${st.card===data.flashcards.length-1?'disabled':''}>Dopo →</button></div></div>`;
+      }
+      if (t === 'quiz'){
+        let h = `<div class="dz-row"><span class="dz-score">Risposte giuste: ${quizOk()} su ${data.quiz.length}</span><button class="dz-btn" data-reset="quiz">Ricomincia</button></div>`;
+        h += data.quiz.map((q,i) => {
+          const a = st.quiz[i], done = a !== undefined;
+          return `<div class="dz-q"><h3>${i+1}. ${rich(q.q)}</h3><div class="dz-opts">${q.options.map((o,j)=>{
+            const cls = done ? (j===q.answer?'right':(j===a?'wrong':'')) : '';
+            return `<button class="dz-opt ${cls}" data-q="${i}" data-a="${j}" ${done?'disabled':''}><b>${L[j]||j+1}</b><span>${rich(o)}</span></button>`;}).join('')}</div>
+            ${done ? `<div class="dz-fb ${a===q.answer?'ok':'ko'}"><strong>${a===q.answer?'Giusto!':'Non proprio.'}</strong> <span>${rich(q.explain||'')}</span></div>` : ''}</div>`;
+        }).join('');
+        return h;
+      }
+      if (t === 'vf'){
+        let h = `<div class="dz-row"><span class="dz-score">Risposte giuste: ${tfOk()} su ${data.truefalse.length}</span><button class="dz-btn" data-reset="tf">Ricomincia</button></div>`;
+        h += data.truefalse.map((s,i) => {
+          const a = st.tf[i], done = a !== undefined, right = !!s.answer;
+          const cls = v => done ? (v===right?'right':(v===a?'wrong':'')) : '';
+          return `<div class="dz-q"><div class="dz-tf"><p>${rich(s.s)}</p><div class="dz-tf-btns">
+            <button class="dz-opt ${cls(true)}" data-tf="${i}" data-v="1" ${done?'disabled':''}>Vero</button>
+            <button class="dz-opt ${cls(false)}" data-tf="${i}" data-v="0" ${done?'disabled':''}>Falso</button></div></div>
+            ${done ? `<div class="dz-fb ${a===right?'ok':'ko'}"><strong>${a===right?'Esatto!':'Attenzione.'}</strong> <span>${rich(s.explain||'')}</span></div>`:''}</div>`;
+        }).join('');
+        return h;
+      }
+      return '';
+    }
+
+    function render(){
+      const secs = (data.sections||[]).length;
+      const tc = TABCOL[st.tab] || 'c1';
+      root.innerHTML = `<div class="dz ${st.big?'big':''}" style="--tc:var(--${tc});--tcs:var(--${tc}s)">
+        <header class="dz-head">
+          <div class="dz-chips">${data.subject?`<span class="dz-chip acc">${esc(data.subject)}</span>`:''}${data.level?`<span class="dz-chip">${esc(data.level)}</span>`:''}</div>
+          <h1><span>${esc(data.title)}</span></h1>
+          ${data.intro?`<p class="dz-intro">${rich(data.intro)}</p>`:''}
+          <div class="dz-progress">${pill('Letto', count(st.read), secs, 'c1')}${pill('Quiz', quizOk(), (data.quiz||[]).length, 'c4')}${pill('V/F', tfOk(), (data.truefalse||[]).length, 'c5')}
+            <button class="dz-btn" data-big aria-pressed="${st.big}" title="Ingrandisci il testo">${st.big?'A−':'A+'}</button></div>
+        </header>
+        <nav class="dz-tabs" role="tablist">${tabs.map(t=>`<button class="dz-tab" role="tab" data-tab="${t[0]}" aria-selected="${st.tab===t[0]}" style="--k:var(--${TABCOL[t[0]]});--ks:var(--${TABCOL[t[0]]}s)">${t[1]}<span class="n">${t[2]}</span></button>`).join('')}</nav>
+        <section class="dz-panel" role="tabpanel">${tabs.length ? panel() : '<p class="dz-empty">Questa dashboard è ancora vuota.</p>'}</section>
+        <div class="dz-audio" role="region" aria-label="Lettura ad alta voce" aria-live="polite" hidden></div>
+      </div>`;
+      paintAudio(); paintWords();
+    }
+
+    root.onclick = e => {
+      const z = e.target.closest('[data-zoom]');
+      if (z) { const lb = document.createElement('div'); lb.className = 'dz-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-label','Immagine ingrandita, clicca per chiudere'); lb.innerHTML = `<img src="${z.getAttribute('src')}" alt="${esc(z.alt)}">`; lb.tabIndex = -1; lb.onclick = () => lb.remove(); lb.onkeydown = ev => { if (ev.key === 'Escape') lb.remove(); }; document.body.appendChild(lb); lb.focus(); return; }
+      const w = e.target.closest('.dz-text .w');
+      if (w) {
+        const sel = window.getSelection && window.getSelection();
+        if (sel && !sel.isCollapsed) return;
+        const i = +w.closest('.dz-sec').dataset.sec, o = +w.dataset.o;
+        st.sel = null;
+        if (st.audio && st.audio.sec === i) { speakSection(i, o); return; }
+        st.cur = {}; st.cur[i] = o; paintWords(); paintSecButtons(); return;
+      }
+      const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+      const d = b.dataset;
+      if (d.speak !== undefined){
+        const i = +d.speak;
+        if (st.audio && st.audio.sec === i) { togglePause(); return; }
+        if (st.sel && st.sel.sec === i) { const s = st.sel; st.sel = null; speakSection(i, 0, s); return; }
+        speakSection(i, st.cur[i] || 0); return;
+      }
+      if (d.stop !== undefined || d.astop !== undefined){ stopAudio(); return; }
+      if (d.apause !== undefined){ togglePause(); return; }
+      if (d.arate !== undefined){ setRate(); return; }
+      if (d.tab){ if (d.tab !== st.tab) stopAudio(true); st.tab = d.tab; st.flip = false; }
+      else if (d.read !== undefined){ st.read[d.read] ? delete st.read[d.read] : st.read[d.read] = true; }
+      else if (d.flip !== undefined){ st.flip = !st.flip; }
+      else if (d.card){ st.card = Math.max(0, Math.min(data.flashcards.length-1, st.card + (+d.card))); st.flip = false; }
+      else if (d.q !== undefined){ st.quiz[d.q] = +d.a; }
+      else if (d.tf !== undefined){ st.tf[d.tf] = d.v === '1'; }
+      else if (d.reset){ st[d.reset] = {}; }
+      else if (d.big !== undefined){ st.big = !st.big; }
+      else return;
+      render();
+    };
+    /* Selezione di una parte del testo da leggere */
+    root.addEventListener('mouseup', captureSel);
+    root.addEventListener('touchend', () => setTimeout(captureSel, 50));
+    function captureSel(){
+      const sel = window.getSelection && window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+      const p = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+      const secEl = p && p.closest && p.closest('.dz-sec');
+      const text = sel.toString().trim();
+      if (!secEl || !root.contains(secEl) || text.length < 2) return;
+      const i = +secEl.dataset.sec;
+      const aw = p.closest('.w');
+      st.sel = { sec: i, text, o: aw ? +aw.dataset.o : -1 };
+      st.cur = {}; paintWords(); paintSecButtons();
+    }
+    root.oninput = e => {
+      if (e.target.id === 'dz-search'){ st.q = e.target.value; const pos = e.target.selectionStart; render(); const s = root.querySelector('#dz-search'); s.focus(); try{ s.setSelectionRange(pos,pos);}catch(_){} }
+    };
+    render();
+    return { stop: () => stopAudio(true) };
+  }
+  return { mount, esc };
+})();
+</script>
+
+<!-- ====== Stile dell'applicazione del docente ====== -->
+<style>
+html,body{height:auto}
+[hidden]{display:none!important}
+.app .dz{max-width:none}
+.app{padding-inline:16px;padding-block:0 3rem;max-width:1040px;margin:0 auto}
+.app *{box-sizing:border-box}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--display);font-weight:800;font-size:1.2rem;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
+.brand-mark{width:30px;height:30px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.brand-mark svg{display:block}
+.who{font-size:.85rem;color:var(--ink-2)}
+.hero{padding-block:2rem 1.2rem;display:flex;flex-direction:column;gap:.5rem}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.08;margin:0;text-wrap:balance;max-width:20ch}
+.hero h1 .hl{background:linear-gradient(transparent 60%, var(--mark) 60%, var(--mark) 92%, transparent 92%)}
+.hero p{margin:0;color:var(--ink-2);max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
+.box h2{font-family:var(--display);font-size:1.15rem;margin:0}
+.label{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--ink-2)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:1.6rem 1rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.5rem;background:var(--bg);transition:border-color .2s,background .2s;cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.drop strong{font-family:var(--display);font-size:1.1rem}
+.drop small{color:var(--ink-2)}
+.file-ok{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--accent-soft);border-radius:10px;padding:.6rem .8rem;font-size:.95rem}
+.file-ok b{color:var(--accent)}
+details summary{cursor:pointer;font-weight:700;color:var(--accent)}
+textarea,select,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem}
+textarea{resize:vertical;min-height:120px;line-height:1.45}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:.35rem}
+.checks{display:flex;flex-wrap:wrap;gap:.4rem}
+.check{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:99px;padding:.3rem .7rem;font-size:.92rem;cursor:pointer;background:var(--bg)}
+.check:has(input:checked){background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.check input{accent-color:var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:.5rem .4rem;cursor:pointer;font-size:.92rem;background:var(--bg)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink);font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:-3px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:.55rem 1rem;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;font-size:.95rem}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08);color:var(--accent-ink)}
+.btn.danger{color:var(--ko)}
+.btn.big{padding:.8rem 1.3rem;font-size:1.05rem;justify-content:center}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{font-size:.88rem;color:var(--ink-2);margin:0}
+.err{background:var(--ko-soft);color:var(--ko);border-radius:8px;padding:.6rem .8rem;font-size:.93rem}
+.lib{display:flex;flex-direction:column;gap:.5rem}
+.lib-item{display:flex;align-items:center;gap:.8rem;border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--bg)}
+.lib-item .meta{flex:1;min-width:0}
+.lib-item .t{font-weight:700;overflow-wrap:anywhere}
+.lib-item .s{font-size:.82rem;color:var(--ink-2)}
+.lib-item .ic{width:38px;height:44px;border-radius:5px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--accent);flex:none;font-size:.8rem}
+.lib-item.example{border-style:dashed}
+.tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;background:var(--mark);color:var(--mark-ink);border-radius:4px;padding:.05rem .35rem;margin-left:.3rem;vertical-align:middle}
+.steps{display:flex;flex-direction:column;gap:.7rem;list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:.7rem;align-items:center}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:.75rem}
+.steps li.done .dot{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.steps li.now .dot{border-color:var(--accent);border-top-color:transparent;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.steps li.now .dot{animation:none}}
+.busy{max-width:560px;margin:3rem auto}
+.toolbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding-block:.8rem;border-bottom:1px solid var(--line)}
+.toolbar .sp{flex:1}
+.status{font-size:.85rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.status.dirty{color:var(--ko);font-weight:700}
+.banner{margin-top:1rem;border-radius:10px;padding:.7rem 1rem;background:var(--mark);color:var(--mark-ink);font-size:.93rem}
+.ask{margin-top:1rem;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.ask .chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.ask .chips button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:.25rem .7rem;cursor:pointer}
+.ask .chips button:hover{border-color:var(--accent);color:var(--accent)}
+/* editor */
+.ed{display:flex;flex-direction:column;gap:1.2rem;padding-block:1.2rem 2rem}
+.ed-sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.8rem}
+.ed-sec>h3{font-family:var(--display);font-size:1.1rem;margin:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ed-item{border:1px solid var(--line);border-radius:10px;padding:.8rem;background:var(--bg);display:flex;flex-direction:column;gap:.5rem}
+.ed-item-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.85rem;color:var(--ink-2);font-weight:700}
+.ed-item textarea{min-height:70px;background:var(--surface)}
+.ed-item input[type=text]{background:var(--surface)}
+.ed-2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media (max-width:600px){.ed-2{grid-template-columns:1fr}}
+.ed-opt{display:flex;gap:.5rem;align-items:center}
+.ed-opt input[type=radio]{accent-color:var(--ok);width:18px;height:18px;flex:none}
+.x{border:0;background:none;color:var(--ko);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;padding:.2rem .4rem;border-radius:6px}
+.x:hover{background:var(--ko-soft)}
+.hint{font-size:.85rem;color:var(--ink-2);margin:0}
+.confirm{display:inline-flex;gap:.3rem;align-items:center;font-size:.85rem}
+.drop.small{padding:1rem;gap:.3rem}
+.drop.small strong{font-size:1rem}
+.flist{display:flex;flex-direction:column;gap:.4rem;margin-top:.5rem}
+.flist:empty,.thumbs:empty{display:none}
+.frow{display:flex;align-items:center;gap:.6rem;background:var(--accent-soft);border-radius:10px;padding:.5rem .7rem;font-size:.93rem}
+.frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .nm b{color:var(--accent)}
+.frow img{width:34px;height:34px;object-fit:cover;border-radius:6px;flex:none}
+.frow.bad{background:var(--ko-soft);color:var(--ko)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.5rem;margin-top:.5rem}
+.th{position:relative;border-radius:10px;overflow:hidden;border:2px solid var(--c6b);background:var(--c6s)}
+.th img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.th button{position:absolute;top:4px;right:4px;border:0;border-radius:99px;width:24px;height:24px;background:rgba(255,255,255,.92);color:var(--ko);font-weight:700;cursor:pointer;line-height:1}
+.th span{display:block;font-size:.72rem;padding:.2rem .35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.ed-img{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.ed-img img{width:90px;height:68px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:10px;font-weight:700;z-index:20;max-width:calc(100% - 32px)}
+</style>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="brand" id="go-home" aria-label="Torna alla pagina iniziale">
+      <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="9" height="12" rx="1.5" stroke="#fff" stroke-width="1.8"/><rect x="7" y="5" width="9" height="11" rx="1.5" fill="#fff"/><path d="M9.5 9.5h4M9.5 12h3" stroke="#4A6FA5" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      Laboratorio Schede
+    </button>
+    <span class="who" id="who"></span>
+  </header>
+
+  <!-- HOME -->
+  <main id="v-home">
+    <div class="hero">
+      <h1>Dalla scheda cartacea a <span class="hl">un'attività interattiva</span></h1>
+      <p>Carica una scheda in PDF, Word o in foto: Claude la trasforma in una dashboard per gli allievi con lettura guidata, infografica, glossario, flashcard, quiz e vero/falso. Poi puoi correggere tutto con <strong>Modifica</strong>.</p>
+    </div>
+    <div class="grid">
+      <section class="box" aria-labelledby="h-new">
+        <h2 id="h-new">Nuova dashboard</h2>
+        <div class="field">
+          <span class="label">1 · La scheda (fonte)</span>
+          <label class="drop" id="drop" for="file">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+            <strong>Trascina qui la scheda</strong>
+            <small>oppure clicca per sceglierla · PDF, Word (.docx), testo o foto della scheda (JPG, PNG) · anche più file</small>
+            <input type="file" id="file" multiple accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/jpeg,image/png,image/webp" hidden>
+          </label>
+          <div class="flist" id="src-list"></div>
+        </div>
+        <div class="field">
+          <span class="label">2 · Immagini per l'infografica (facoltative)</span>
+          <label class="drop small" id="drop-img" for="file-img">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--c6)"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+            <strong>Aggiungi foto, disegni o schemi</strong>
+            <small>Claude le colloca nell'infografica e scrive le didascalie · JPG, PNG, WebP</small>
+            <input type="file" id="file-img" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+          </label>
+          <div class="thumbs" id="img-list"></div>
+        </div>
+        <details id="paste-wrap">
+          <summary>Oppure incolla il testo della scheda</summary>
+          <textarea id="paste" placeholder="Incolla qui il contenuto della scheda…" style="margin-top:.6rem"></textarea>
+        </details>
+        <div class="opts">
+          <div class="field">
+            <span class="label">Classe</span>
+            <select id="o-level">
+              <option>1ª media</option><option selected>2ª media</option><option>3ª media</option><option>4ª media</option><option>Scuola elementare</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="label">Materia (facoltativa)</span>
+            <input type="text" id="o-subject" placeholder="es. Geografia">
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <span class="label">Linguaggio</span>
+            <div class="seg" role="radiogroup" aria-label="Linguaggio">
+              <label><input type="radio" name="lang" value="standard" id="lang-std">Come la scheda</label>
+              <label><input type="radio" name="lang" value="facilitato" id="lang-fac" checked>Facilitato</label>
+              <label><input type="radio" name="lang" value="essenziale" id="lang-ess">Essenziale</label>
+            </div>
+            <p class="hint" id="lang-hint"></p>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <span class="label">Attività da preparare</span>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="a-info" checked>Infografica</label>
+              <label class="check"><input type="checkbox" id="a-glossary" checked>Glossario</label>
+              <label class="check"><input type="checkbox" id="a-flash" checked>Flashcard</label>
+              <label class="check"><input type="checkbox" id="a-quiz" checked>Quiz</label>
+              <label class="check"><input type="checkbox" id="a-tf" checked>Vero o falso</label>
+            </div>
+          </div>
+        </div>
+        <div id="home-err" class="err" hidden></div>
+        <button class="btn primary big" id="create" disabled>Crea la dashboard</button>
+        <p class="note" id="create-note">Carica una scheda o incolla il testo per iniziare.</p>
+      </section>
+
+      <section class="box" aria-labelledby="h-lib">
+        <h2 id="h-lib">Le mie dashboard</h2>
+        <div class="lib" id="lib"></div>
+        <p class="note" id="lib-note"></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ATTESA -->
+  <main id="v-busy" hidden>
+    <div class="busy box">
+      <h2>Sto preparando la dashboard</h2>
+      <ol class="steps" id="steps"></ol>
+      <p class="note" id="busy-note"></p>
+      <div><button class="btn" id="cancel">Annulla</button></div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main id="v-dash" hidden>
+    <div class="toolbar">
+      <button class="btn" id="back">← Le mie dashboard</button>
+      <span class="sp"></span>
+      <span class="status" id="status"></span>
+      <button class="btn" id="edit">✎ Modifica</button>
+      <button class="btn" id="ask-toggle">✦ Chiedi a Claude</button>
+      <button class="btn" id="save">Salva</button>
+      <button class="btn primary" id="export">Esporta per gli allievi</button>
+    </div>
+    <div id="banner"></div>
+    <div class="ask" id="ask" hidden>
+      <label class="label" for="ask-text">Cosa vuoi cambiare?</label>
+      <div class="chips" id="ask-chips">
+        <button data-p="Semplifica ancora il linguaggio: frasi più brevi, una informazione per frase.">Semplifica il linguaggio</button>
+        <button data-p="Aggiungi 3 domande al quiz, più facili.">+3 domande facili</button>
+        <button data-p="Rendi il quiz più impegnativo, con distrattori plausibili.">Quiz più difficile</button>
+        <button data-p="Evidenzia con ** ** le parole chiave in ogni sezione di lettura.">Evidenzia parole chiave</button>
+        <button data-p="Aggiungi 4 parole al glossario.">+4 parole al glossario</button>
+        <button data-p="Rendi l'infografica più chiara: titoli brevi e un numero o una parola chiave in ogni riquadro.">Migliora l'infografica</button>
+      </div>
+      <textarea id="ask-text" placeholder="es. Togli la sezione 3 e aggiungi un esempio pratico nella sezione 2"></textarea>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn primary" id="ask-go">Applica la modifica</button><button class="btn" id="ask-close">Chiudi</button></div>
+      <p class="note" id="ask-note"></p>
+    </div>
+    <div id="dash-root"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const esc = DashRender.esc;
+
+/* ---------- Illustrazione di esempio (SVG disegnato qui, nessuna immagine esterna) ---------- */
+const EX_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" font-family="Segoe UI,Arial,sans-serif">
+<rect width="480" height="320" fill="#EEF3FA"/><circle cx="70" cy="62" r="34" fill="#F4C84A"/>
+<g stroke="#F4C84A" stroke-width="4" stroke-linecap="round"><path d="M70 14v-8M70 118v-8M22 62h-8M126 62h-8M36 28l-6-6M104 96l6 6M104 28l6-6M36 96l-6 6"/></g>
+<g fill="#FFFFFF" stroke="#C9D5E8" stroke-width="2"><ellipse cx="330" cy="70" rx="58" ry="28"/><ellipse cx="290" cy="80" rx="36" ry="22"/><ellipse cx="375" cy="82" rx="36" ry="22"/></g>
+<g stroke="#4A6FA5" stroke-width="3" stroke-linecap="round"><path d="M300 110l-6 18M330 112l-6 18M360 110l-6 18M315 138l-6 18M345 140l-6 18"/></g>
+<path d="M300 320L420 170L480 230V320Z" fill="#9DB59F"/><path d="M420 170l18 22-12-4-8 10-6-12-10 6z" fill="#FFFFFF"/>
+<path d="M0 250Q120 236 240 250T480 256V320H0Z" fill="#6F92C4"/><path d="M0 270Q120 258 240 270T480 274" stroke="#A9C1E3" stroke-width="3" fill="none"/>
+<path d="M430 230q-40 20-70 30" stroke="#6F92C4" stroke-width="6" fill="none" stroke-linecap="round"/>
+<g fill="none" stroke="#A5623B" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"><path d="M150 236q-10-40 10-80t110-70"/></g>
+<path d="M262 80l14 4-10 11z" fill="#A5623B"/>
+<g font-size="15" font-weight="700" fill="#23263A"><text x="120" y="190">Evaporazione</text><text x="300" y="30">Condensazione</text><text x="360" y="160" text-anchor="end">Precipitazione</text><text x="24" y="300">Raccolta</text></g>
+</svg>`);
+
+/* ---------- Esempio (dimostrativo, non salvato) ---------- */
+const EXAMPLE_IMAGES = { i_esempio_ciclo: EX_SVG };
+const EXAMPLE = {
+  title: "Il ciclo dell'acqua",
+  subject: "Scienze", level: "1ª media",
+  intro: "L'acqua sulla Terra non si consuma: cambia stato e si sposta di continuo tra mare, cielo e terra.",
+  objectives: ["spiegare le quattro fasi del ciclo dell'acqua", "riconoscere evaporazione e condensazione nella vita di tutti i giorni", "capire perché il ciclo è importante per la vita"],
+  sections: [
+    { title: "Evaporazione", body: "Il sole scalda l'acqua di mari, laghi e fiumi. L'acqua diventa **vapore acqueo** e sale nell'aria. Succede anche quando una pozzanghera si asciuga.", image: "i_esempio_ciclo", imageAlt: "Le quattro fasi del ciclo dell'acqua" },
+    { title: "Condensazione", body: "In alto l'aria è più fredda. Il vapore si raffredda e diventa **goccioline** d'acqua. Tante goccioline insieme formano le **nuvole**." },
+    { title: "Precipitazione", body: "Quando le goccioline diventano pesanti cadono a terra. Possono cadere come **pioggia**, **neve** o **grandine**." },
+    { title: "Raccolta", body: "L'acqua caduta scorre nei fiumi, entra nel terreno (**falde**) o torna al mare. Poi il ciclo ricomincia." }
+  ],
+  infographic: { title: "Il ciclo dell'acqua in un colpo d'occhio", items: [
+    { title: "Un ciclo continuo", value: "4 fasi", text: "Evaporazione, condensazione, precipitazione e raccolta si ripetono senza fine.", image: "i_esempio_ciclo" },
+    { title: "Il motore", value: "Sole", text: "Il calore del **sole** fa evaporare l'acqua." },
+    { title: "Acqua salata", value: "97%", text: "Quasi tutta l'acqua della Terra è nei mari e negli oceani." },
+    { title: "Acqua dolce", value: "3%", text: "Solo una piccola parte è dolce, e molta è ghiacciata." }
+  ]},
+  glossary: [
+    { term: "Evaporazione", def: "Passaggio dell'acqua da liquido a vapore, grazie al calore." },
+    { term: "Condensazione", def: "Passaggio dal vapore all'acqua liquida, quando l'aria si raffredda." },
+    { term: "Precipitazione", def: "Caduta dell'acqua dalle nuvole: pioggia, neve o grandine." },
+    { term: "Falda acquifera", def: "Acqua che si raccoglie sotto terra, tra le rocce." }
+  ],
+  flashcards: [
+    { front: "Che cosa fa il sole nel ciclo dell'acqua?", back: "Scalda l'acqua e la fa **evaporare**." },
+    { front: "Come si formano le nuvole?", back: "Il vapore si raffredda e diventa goccioline: **condensazione**." },
+    { front: "Tre tipi di precipitazione", back: "Pioggia, neve, grandine." }
+  ],
+  quiz: [
+    { q: "Che cosa succede durante l'evaporazione?", options: ["L'acqua diventa ghiaccio", "L'acqua diventa vapore", "Il vapore diventa pioggia"], answer: 1, explain: "Con il calore l'acqua liquida diventa vapore acqueo." },
+    { q: "Perché il vapore diventa goccioline in alto?", options: ["Perché l'aria è più fredda", "Perché c'è più sole", "Perché c'è vento"], answer: 0, explain: "Il freddo fa condensare il vapore." },
+    { q: "Dove va l'acqua dopo la pioggia?", options: ["Sparisce", "Nei fiumi, nel terreno e nel mare", "Solo nelle nuvole"], answer: 1, explain: "L'acqua si raccoglie e il ciclo ricomincia." }
+  ],
+  truefalse: [
+    { s: "L'acqua sulla Terra si consuma e finisce.", answer: false, explain: "L'acqua cambia stato ma non si consuma." },
+    { s: "Le nuvole sono fatte di goccioline d'acqua.", answer: true, explain: "Sono milioni di goccioline sospese nell'aria." },
+    { s: "La grandine è una forma di precipitazione.", answer: true, explain: "Pioggia, neve e grandine sono precipitazioni." }
+  ]
+};
+
+/* ---------- Stato ---------- */
+let S = { data: null, id: null, sourceName: '', dirty: false, editing: false, isExample: false };
+let db = null, sample = null, downloads = null, imgCaps = null;
+let sources = [];      // fonti: {id, name, kind:'text'|'images', text, blobs, thumb, words, note}
+let infoImgs = [];     // immagini per l'infografica: {key, name, dataUrl, blob}
+const IMGS = Object.assign({}, EXAMPLE_IMAGES);  // chiave -> dataURL
+const SAVED = new Set(Object.keys(EXAMPLE_IMAGES));
+let abortCtl = null;
+let library = [];
+
+/* ---------- Utilità ---------- */
+function show(v){ try{ if (window.speechSynthesis) speechSynthesis.cancel(); }catch(_){} ['home','busy','dash'].forEach(x => $('#v-'+x).hidden = x !== v); window.scrollTo(0,0); }
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2800); }
+const clone = o => JSON.parse(JSON.stringify(o));
+const newKey = () => 'i_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const baseName = n => String(n||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+function fmtDate(ms){ try{ return new Date(ms).toLocaleDateString('it-CH',{day:'numeric',month:'short'}) + ' ' + new Date(ms).toLocaleTimeString('it-CH',{hour:'2-digit',minute:'2-digit'}); }catch(_){ return ''; } }
+function getPath(o, path){ return path.split('.').reduce((a,k) => a == null ? a : a[k], o); }
+function setPath(obj, path, val){ const k = path.split('.'); let o = obj; for (let i=0;i<k.length-1;i++) o = o[k[i]]; o[k[k.length-1]] = val; }
+
+/* ---------- Immagini: ridimensionamento e compressione nel browser ---------- */
+function loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Immagine non leggibile')); im.src = src; }); }
+async function fileToImg(file){
+  const url = URL.createObjectURL(file);
+  try { return await loadImg(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+function drawScaled(src, maxDim){
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+  const k = Math.min(1, maxDim / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w*k)); c.height = Math.max(1, Math.round(h*k));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+const toBlob = (c, q) => new Promise(r => c.toBlob(b => r(b), 'image/jpeg', q));
+/* dataURL sotto ~220'000 caratteri: sta in un documento dell'archivio */
+function compactDataUrl(src){
+  let dim = 1100;
+  for (let round = 0; round < 5; round++){
+    const c = drawScaled(src, dim);
+    for (const q of [.8,.7,.6,.5]) { const u = c.toDataURL('image/jpeg', q); if (u.length < 220000) return u; }
+    dim = Math.round(dim * .75);
+  }
+  return drawScaled(src, 400).toDataURL('image/jpeg', .5);
+}
+/* versione per Claude: leggibile (testo delle schede) ma entro i limiti */
+async function blobForClaude(src, big){
+  const max = (imgCaps && imgCaps.maxInputBytes) || 4000000;
+  let dim = big ? 1800 : 1000;
+  for (let round = 0; round < 5; round++){
+    const c = drawScaled(src, dim);
+    for (const q of [.85,.72,.6]) { const b = await toBlob(c, q); if (b && b.size <= max * .9) return b; }
+    dim = Math.round(dim * .75);
+  }
+  return toBlob(drawScaled(src, 700), .6);
+}
+
+function normalize(d){
+  d = d && typeof d === 'object' ? d : {};
+  const arr = a => Array.isArray(a) ? a : [];
+  const str = s => typeof s === 'string' ? s : (s == null ? '' : String(s));
+  const key = k => (typeof k === 'string' && /^i_[\w]+$/.test(k)) ? k : '';
+  const inf = d.infographic && typeof d.infographic === 'object' ? d.infographic : {};
+  return {
+    title: str(d.title) || 'Scheda senza titolo',
+    subject: str(d.subject), level: str(d.level), intro: str(d.intro),
+    objectives: arr(d.objectives).map(str).filter(Boolean),
+    sections: arr(d.sections).map(s => ({ title: str(s && s.title), body: str(s && s.body), image: key(s && s.image), imageAlt: str(s && s.imageAlt) })).filter(s => s.title || s.body || s.image),
+    infographic: { title: str(inf.title), items: arr(inf.items).map(it => ({ title: str(it && it.title), value: str(it && it.value), text: str(it && it.text), image: key(it && it.image) })).filter(it => it.title || it.text || it.image) },
+    glossary: arr(d.glossary).map(g => ({ term: str(g && g.term), def: str(g && g.def) })).filter(g => g.term),
+    flashcards: arr(d.flashcards).map(f => ({ front: str(f && f.front), back: str(f && f.back) })).filter(f => f.front),
+    quiz: arr(d.quiz).map(q => {
+      const options = arr(q && q.options).map(str).filter(Boolean).slice(0,5);
+      let answer = Number(q && q.answer); if (!(answer >= 0 && answer < options.length)) answer = 0;
+      return { q: str(q && q.q), options, answer, explain: str(q && q.explain) };
+    }).filter(q => q.q && q.options.length >= 2),
+    truefalse: arr(d.truefalse).map(t => ({ s: str(t && t.s), answer: !!(t && (t.answer === true || t.answer === 'true' || t.answer === 'vero')), explain: str(t && t.explain) })).filter(t => t.s)
+  };
+}
+function usedKeys(d){
+  const k = new Set();
+  (d.sections||[]).forEach(s => s.image && k.add(s.image));
+  ((d.infographic||{}).items||[]).forEach(i => i.image && k.add(i.image));
+  return [...k];
+}
+
+/* ---------- Capacità della piattaforma ---------- */
+(async () => {
+  if (!window.claude || !claude.use) { renderLibrary(); return; }
+  claude.use('sample').then(async s => { sample = s; if (s) { try { const l = await s.limits(); imgCaps = l && l.images ? l.images : null; } catch(_){} } updateCreate(); renderSources(); });
+  claude.use('downloads').then(d => { downloads = d; });
+  claude.use('user').then(u => { if (u && u.me) u.me().then(p => { if (p && p.name) $('#who').textContent = 'Docente: ' + p.name; }).catch(()=>{}); });
+  db = await claude.use('db');
+  if (db) {
+    db.collection('dashboards').orderBy('updatedAt','desc').limit(50).onSnapshot(snap => {
+      library = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderLibrary();
+    }, () => { $('#lib-note').textContent = 'Non riesco a leggere l’archivio in questo momento.'; });
+  } else renderLibrary();
+})();
+renderLibrary();
+
+/* ---------- Libreria ---------- */
+function renderLibrary(){
+  const lib = $('#lib');
+  const ini = s => (s||'?').trim().slice(0,3).toUpperCase();
+  let h = `<div class="lib-item example"><span class="ic">ESE</span><div class="meta"><div class="t">${esc(EXAMPLE.title)}<span class="tag">Esempio</span></div><div class="s">${esc(EXAMPLE.subject)} · ${esc(EXAMPLE.level)} · per provare l'interfaccia</div></div><button class="btn" data-open-example>Apri</button></div>`;
+  h += library.map(d => `<div class="lib-item"><span class="ic">${esc(ini(d.subject || d.title))}</span>
+    <div class="meta"><div class="t">${esc(d.title)}</div><div class="s">${esc([d.subject, d.level, d.updatedAt ? 'modificata ' + fmtDate(d.updatedAt) : ''].filter(Boolean).join(' · '))}</div></div>
+    <span class="confirm"><button class="x" data-del="${esc(d.id)}" aria-label="Elimina ${esc(d.title)}">Elimina</button></span>
+    <button class="btn" data-open="${esc(d.id)}">Apri</button></div>`).join('');
+  lib.innerHTML = h;
+  $('#lib-note').textContent = db ? (library.length ? '' : 'Le dashboard che salvi compaiono qui.') : 'L’archivio non è disponibile in questa vista: potrai comunque esportare le dashboard.';
+}
+async function loadImages(keys){
+  const missing = keys.filter(k => !IMGS[k]);
+  if (!missing.length || !db) return;
+  await Promise.all(missing.map(async k => {
+    try { const snap = await db.collection('images').doc(k).get(); const v = snap.exists && snap.data(); if (v && v.dataUrl) { IMGS[k] = v.dataUrl; SAVED.add(k); } } catch(_){}
+  }));
+}
+$('#lib').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.openExample !== undefined) openDash(clone(EXAMPLE), null, true);
+  else if (b.dataset.open) {
+    const d = library.find(x => x.id === b.dataset.open); if (!d) return;
+    const data = normalize(d.data); const keys = usedKeys(data);
+    if (keys.some(k => !IMGS[k])) { b.disabled = true; b.textContent = 'Carico…'; await loadImages(keys); b.disabled = false; b.textContent = 'Apri'; }
+    S.sourceName = d.sourceName || ''; openDash(data, d.id, false);
+  }
+  else if (b.dataset.del) {
+    b.parentElement.innerHTML = `Eliminare? <button class="x" data-del-yes="${esc(b.dataset.del)}">Sì, elimina</button><button class="x" style="color:var(--ink-2)" data-del-no>No</button>`;
+  }
+  else if (b.dataset.delYes) {
+    const id = b.dataset.delYes, d = library.find(x => x.id === id);
+    try {
+      await db.collection('dashboards').doc(id).delete();
+      if (d) { const others = new Set(library.filter(x => x.id !== id).flatMap(x => usedKeys(normalize(x.data))));
+        usedKeys(normalize(d.data)).filter(k => !others.has(k) && !EXAMPLE_IMAGES[k]).forEach(k => db.collection('images').doc(k).delete().catch(()=>{})); }
+      toast('Dashboard eliminata');
+    } catch(err){ toast('Eliminazione non riuscita'); }
+  }
+  else if (b.dataset.delNo !== undefined) renderLibrary();
+});
+
+/* ---------- Opzioni ---------- */
+const LANG_HINT = {
+  standard: 'Mantiene il testo e il lessico della scheda originale.',
+  facilitato: 'Frasi brevi, parole chiave evidenziate, lessico spiegato. Adatto a molti allievi con bisogni particolari.',
+  essenziale: 'Solo i concetti chiave, frasi molto brevi e poche attività alla volta.'
+};
+function langVal(){ return document.querySelector('input[name=lang]:checked').value; }
+document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener('change', () => $('#lang-hint').textContent = LANG_HINT[langVal()]));
+$('#lang-hint').textContent = LANG_HINT[langVal()];
+
+/* ---------- Caricamento fonti ---------- */
+function wireDrop(zone, input, handler){
+  ['dragenter','dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('over'); }));
+  zone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handler([...e.dataTransfer.files]); });
+  input.addEventListener('change', e => { if (e.target.files.length) handler([...e.target.files]); e.target.value = ''; });
+}
+wireDrop($('#drop'), $('#file'), addSources);
+wireDrop($('#drop-img'), $('#file-img'), addInfoImages);
+$('#paste').addEventListener('input', updateCreate);
+function homeErr(msg){ const el = $('#home-err'); el.hidden = !msg; el.textContent = msg || ''; }
+const isImage = f => /^image\/(jpeg|png|webp|gif)$/.test(f.type) || /\.(jpe?g|png|webp|gif)$/i.test(f.name);
+
+async function addSources(files){
+  homeErr('');
+  for (const f of files){
+    const src = { id: newKey(), name: f.name, kind: 'text', text: '', blobs: [], thumb: '', note: 'lettura…' };
+    sources.push(src); renderSources();
+    try {
+      const ext = f.name.split('.').pop().toLowerCase();
+      if (isImage(f)) {
+        const im = await fileToImg(f);
+        src.kind = 'images'; src.imgs = [im]; src.thumb = drawScaled(im, 120).toDataURL('image/jpeg', .7);
+        src.note = 'foto della scheda: la legge Claude';
+      } else if (ext === 'pdf') {
+        const r = await readPdf(await f.arrayBuffer());
+        if (r.text.replace(/\s/g,'').length >= 80) { src.text = r.text; }
+        else { src.kind = 'images'; src.imgs = r.pages; src.note = `PDF scansionato: ${r.pages.length} pagine lette da Claude come immagini`; }
+      } else if (ext === 'docx') {
+        if (!window.mammoth) throw new Error('Il lettore Word non si è caricato. Ricarica la pagina o incolla il testo.');
+        src.text = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
+      } else if (ext === 'txt') src.text = new TextDecoder().decode(await f.arrayBuffer());
+      else if (ext === 'doc') throw new Error('i file .doc non sono supportati: salvalo come .docx o PDF');
+      else throw new Error('formato non riconosciuto');
+      if (src.kind === 'text') {
+        src.text = src.text.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+        if (src.text.length < 40) throw new Error('non contiene testo leggibile');
+        src.note = src.text.split(/\s+/).length.toLocaleString('it-CH') + ' parole lette';
+      }
+    } catch(err){ src.bad = true; src.note = err.message || 'non leggibile'; }
+    renderSources();
+  }
+  updateCreate();
+}
+async function readPdf(buf){
+  if (!window.pdfjsLib) throw new Error('Il lettore PDF non si è caricato. Ricarica la pagina o incolla il testo.');
+  try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch(_){}
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+  const out = [];
+  for (let p = 1; p <= Math.min(pdf.numPages, 30); p++){
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    let line = ''; tc.items.forEach(it => { line += it.str; line += it.hasEOL ? '\n' : ' '; });
+    out.push(line);
+  }
+  const text = out.join('\n\n');
+  let pages = [];
+  if (text.replace(/\s/g,'').length < 80) {
+    for (let p = 1; p <= Math.min(pdf.numPages, 8); p++){
+      const page = await pdf.getPage(p);
+      const vp0 = page.getViewport({ scale: 1 }); const vp = page.getViewport({ scale: Math.min(2.5, 1600 / vp0.width) });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      pages.push(c);
+    }
+  }
+  return { text, pages };
+}
+function renderSources(){
+  $('#src-list').innerHTML = sources.map(s => `<div class="frow ${s.bad?'bad':''}">${s.thumb?`<img src="${s.thumb}" alt="">`:''}<span class="nm"><b>${esc(s.name)}</b> · ${esc(s.note)}</span><button class="x" data-rmsrc="${s.id}" aria-label="Rimuovi ${esc(s.name)}">Rimuovi</button></div>`).join('');
+  const needClaude = sources.some(s => s.kind === 'images' && !s.bad);
+  if (needClaude && (!sample || !imgCaps)) homeErr('Per leggere foto o PDF scansionati serve Claude con le immagini, non disponibile in questa vista. Incolla il testo oppure carica un PDF con testo o un Word.');
+}
+$('#src-list').addEventListener('click', e => { const b = e.target.closest('[data-rmsrc]'); if (!b) return; sources = sources.filter(s => s.id !== b.dataset.rmsrc); homeErr(''); renderSources(); updateCreate(); });
+
+async function addInfoImages(files){
+  for (const f of files){
+    if (!isImage(f)) { toast(f.name + ': non è un’immagine JPG, PNG o WebP'); continue; }
+    try {
+      const im = await fileToImg(f);
+      const key = newKey(); const dataUrl = compactDataUrl(im);
+      IMGS[key] = dataUrl;
+      infoImgs.push({ key, name: f.name, dataUrl, img: im });
+    } catch(_){ toast(f.name + ': immagine non leggibile'); }
+  }
+  renderInfoImgs(); updateCreate();
+}
+function renderInfoImgs(){
+  $('#img-list').innerHTML = infoImgs.map(i => `<div class="th"><img src="${i.dataUrl}" alt="${esc(baseName(i.name))}"><button data-rmimgsrc="${i.key}" aria-label="Togli ${esc(i.name)}">✕</button><span>${esc(i.name)}</span></div>`).join('');
+  if (infoImgs.length) $('#a-info').checked = true;
+}
+$('#img-list').addEventListener('click', e => { const b = e.target.closest('[data-rmimgsrc]'); if (!b) return; infoImgs = infoImgs.filter(i => i.key !== b.dataset.rmimgsrc); renderInfoImgs(); updateCreate(); });
+
+function sourceText(){
+  const parts = sources.filter(s => !s.bad && s.kind === 'text' && s.text).map(s => (sources.length > 1 ? `--- ${s.name} ---\n` : '') + s.text);
+  const p = $('#paste').value.trim(); if (p) parts.push(p);
+  return parts.join('\n\n');
+}
+function sourceImgs(){ return sources.filter(s => !s.bad && s.kind === 'images').flatMap(s => s.imgs || []); }
+function updateCreate(){
+  const txt = sourceText().length >= 40, pics = sourceImgs().length > 0;
+  const canPics = pics && sample && imgCaps;
+  const ok = txt || canPics;
+  $('#create').disabled = !ok;
+  $('#create-note').textContent = !ok ? (pics ? 'Per le foto della scheda serve Claude: incolla il testo per continuare.' : 'Carica una scheda o incolla il testo per iniziare.')
+    : sample ? 'Claude legge la scheda' + (infoImgs.length ? ' e guarda le immagini' : '') + ' e prepara le attività. Ci vogliono circa 30–90 secondi.'
+    : 'Claude non è disponibile in questa vista: creerò solo le sezioni di lettura' + (infoImgs.length ? ' e un’infografica con le tue immagini' : '') + ', che potrai completare con Modifica.';
+}
+
+/* ---------- Generazione ---------- */
+const SCHEMA = `{
+  "title": string, "subject": string, "level": string,
+  "intro": string (1-2 frasi che motivano l'allievo),
+  "objectives": string[] (2-4, iniziano con un verbo all'infinito),
+  "sections": [{"title": string, "body": string, "image": numero dell'illustrazione o 0, "imageAlt": string (didascalia breve, se c'è un'immagine)}] (3-7 sezioni, nell'ordine della scheda),
+  "infographic": {"title": string, "items": [{"title": string (max 4 parole), "value": string (facoltativo: un numero, una data o una parola chiave molto breve), "text": string (max 20 parole), "image": numero dell'illustrazione o 0}]},
+  "glossary": [{"term": string, "def": string}],
+  "flashcards": [{"front": string, "back": string}],
+  "quiz": [{"q": string, "options": string[3-4], "answer": indice 0-based della risposta giusta, "explain": string}],
+  "truefalse": [{"s": string, "answer": boolean, "explain": string}]
+}`;
+const LANG_RULES = {
+  standard: 'Mantieni il più possibile il testo e il lessico della scheda originale.',
+  facilitato: 'Usa un linguaggio facilitato per allievi con bisogni educativi particolari: frasi brevi (max 15 parole), una informazione per frase, forma attiva, lessico concreto; spiega le parole difficili; evidenzia 1-3 parole chiave per sezione racchiudendole tra ** **.',
+  essenziale: 'Riduci ai concetti essenziali: frasi molto brevi (max 10 parole), massimo 4 sezioni corte, parole chiave tra ** **, domande semplici con 3 opzioni chiare.'
+};
+function buildPrompt(text, o, nSrcImg, sentInfo, allInfo){
+  const acts = [];
+  acts.push(o.info ? '- infographic: 4-8 elementi che riassumono visivamente i concetti chiave (numeri, fasi, cause/effetti, confronti)' : '- infographic: {"title":"","items":[]}');
+  acts.push(o.glossary ? '- glossary: 4-8 termini' : '- glossary: []');
+  acts.push(o.flash ? '- flashcards: 4-8 carte' : '- flashcards: []');
+  acts.push(o.quiz ? '- quiz: 4-8 domande a scelta multipla, una sola risposta giusta, distrattori plausibili ma non ingannevoli' : '- quiz: []');
+  acts.push(o.tf ? '- truefalse: 4-8 affermazioni, circa metà vere e metà false' : '- truefalse: []');
+  let imgs = '';
+  if (nSrcImg) imgs += `\n- Le immagini allegate 1-${nSrcImg} sono foto o pagine della scheda: leggine attentamente il testo e usalo come contenuto della scheda.`;
+  if (allInfo.length) {
+    imgs += `\n- Il docente ha caricato ${allInfo.length} illustrazioni da usare nella dashboard, numerate da 1 a ${allInfo.length}: ` + allInfo.map((x,i) => `illustrazione ${i+1} = "${x.name}"`).join('; ') + '.';
+    if (sentInfo) imgs += ` Le illustrazioni 1-${sentInfo} sono allegate come immagini ${nSrcImg+1}-${nSrcImg+sentInfo}: guardale e descrivile correttamente.`;
+    if (sentInfo < allInfo.length) imgs += ` Le altre non le puoi vedere: usa solo il nome del file.`;
+    imgs += `\n- Usa ogni illustrazione una sola volta, con il campo "image" (numero dell'illustrazione). Mettile soprattutto nell'infografica; nelle sezioni solo se spiegano bene quella sezione. Scrivi titolo e testo coerenti con ciò che l'immagine mostra. "image": 0 dove non c'è immagine.`;
+  } else imgs += `\n- Non ci sono illustrazioni: usa sempre "image": 0 e valorizza "value" nell'infografica.`;
+  return `Sei un docente di scuola media nel Canton Ticino (Svizzera italiana), esperto di didattica inclusiva.
+Trasforma la scheda didattica in una dashboard interattiva per gli allievi.
+
+Classe: ${o.level}${o.subject ? '\nMateria: ' + o.subject : ''}
+Linguaggio: ${LANG_RULES[o.lang]}
+Attività:
+${acts.join('\n')}
+
+Immagini:${imgs}
+
+Regole:
+- Scrivi in italiano, con l'ortografia svizzera italiana (usa "ss" non "ß"; niente anglicismi inutili).
+- Resta fedele ai contenuti della scheda: non inventare fatti che non ci sono.
+- Le domande devono verificare la comprensione dei contenuti delle sezioni.
+- "level" = "${o.level}". Se la materia non è indicata, deducila.
+- Rispondi SOLO con un oggetto JSON valido con questa forma:
+${SCHEMA}
+
+SCHEDA ORIGINALE (testo):
+"""
+${text || '(il testo è nelle foto allegate)'}
+"""`;
+}
+/* Converte i numeri delle illustrazioni nelle chiavi delle immagini; colloca quelle non usate */
+function mapImages(raw, list){
+  raw = raw && typeof raw === 'object' ? raw : {};
+  const used = new Set();
+  const conv = n => { n = Number(n); if (n >= 1 && n <= list.length && !used.has(n)) { used.add(n); return list[n-1].key; } return ''; };
+  (Array.isArray(raw.sections) ? raw.sections : []).forEach(s => { if (s) s.image = conv(s.image); });
+  if (!raw.infographic || typeof raw.infographic !== 'object') raw.infographic = { title: '', items: [] };
+  if (!Array.isArray(raw.infographic.items)) raw.infographic.items = [];
+  raw.infographic.items.forEach(it => { if (it) it.image = conv(it.image); });
+  list.forEach((img, i) => {
+    if (used.has(i+1)) return;
+    const slot = raw.infographic.items.find(it => it && !it.image);
+    if (slot) slot.image = img.key; else raw.infographic.items.push({ title: baseName(img.name), text: '', value: '', image: img.key });
+  });
+  if (list.length && !raw.infographic.title) raw.infographic.title = 'In sintesi';
+  return raw;
+}
+function fallbackFromText(text, o){
+  const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  const sections = []; let cur = null;
+  blocks.forEach(b => {
+    const lines = b.split('\n');
+    if (lines.length === 1 && b.length < 70 && !/[.;:]$/.test(b)) { cur = { title: b, body: '' }; sections.push(cur); }
+    else { if (!cur) { cur = { title: 'Parte ' + (sections.length+1), body: '' }; sections.push(cur); } cur.body += (cur.body ? '\n\n' : '') + b.replace(/\n/g,' '); }
+  });
+  const title = (sections[0] && sections[0].title) || baseName((sources[0]||{}).name) || 'Nuova scheda';
+  return normalize(mapImages({ title, subject: o.subject, level: o.level, sections: sections.filter(s => s.body).slice(0, 12) }, infoImgs));
+}
+function setSteps(list, now){
+  $('#steps').innerHTML = list.map((s,i) => `<li class="${i<now?'done':i===now?'now':''}"><span class="dot">${i<now?'✓':''}</span>${esc(s)}</li>`).join('');
+}
+
+$('#create').addEventListener('click', async () => {
+  const text = sourceText(), srcImgs = sourceImgs();
+  if (text.length < 40 && !(srcImgs.length && sample && imgCaps)) return;
+  homeErr('');
+  const o = { level: $('#o-level').value, subject: $('#o-subject').value.trim(), lang: langVal(),
+    info: $('#a-info').checked || infoImgs.length > 0,
+    glossary: $('#a-glossary').checked, flash: $('#a-flash').checked, quiz: $('#a-quiz').checked, tf: $('#a-tf').checked };
+  S.sourceName = sources.map(s => s.name).join(', ') || 'testo incollato';
+  if (!sample){ openDash(fallbackFromText(text, o), null, false, 'Generazione automatica non disponibile: ho creato solo le sezioni di lettura. Usa Modifica per aggiungere quiz e attività.'); return; }
+  const steps = ['Scheda letta', 'Preparo le immagini', 'Claude prepara testi, infografica e attività', 'Controllo e impaginazione'];
+  show('busy'); setSteps(steps, 1); $('#busy-note').textContent = '';
+  abortCtl = new AbortController();
+  try {
+    /* immagini da mostrare a Claude: prima le pagine della scheda, poi le illustrazioni */
+    let blobs = [], nSrc = 0, nInfo = 0;
+    if (imgCaps) {
+      const max = imgCaps.maxCount || 5;
+      for (const im of srcImgs.slice(0, max)) blobs.push(await blobForClaude(im, true));
+      nSrc = blobs.length;
+      for (const x of infoImgs.slice(0, Math.max(0, max - nSrc))) blobs.push(await blobForClaude(x.img, false));
+      nInfo = blobs.length - nSrc;
+      if (srcImgs.length > nSrc) $('#busy-note').textContent = `Claude può guardare ${max} immagini alla volta: userò le prime ${nSrc} pagine.`;
+    }
+    setSteps(steps, 2);
+    let clipped = text;
+    try { const lim = await sample.limits(); if (lim && lim.maxPromptBytes) { const mx = Math.floor(lim.maxPromptBytes * 0.7) - 4000; if (clipped.length > mx) clipped = clipped.slice(0, mx); } } catch(_){}
+    if (clipped.length > 60000) clipped = clipped.slice(0, 60000);
+    const opts = { signal: abortCtl.signal, modelTier: 'default', cache: false,
+      onText: ({ text }) => { $('#busy-note').textContent = 'Scritti ' + text.length.toLocaleString('it-CH') + ' caratteri…'; } };
+    if (blobs.length) opts.images = blobs;
+    const res = await sample.json(buildPrompt(clipped, o, nSrc, nInfo, infoImgs), opts);
+    setSteps(steps, 3);
+    const data = normalize(mapImages(res, infoImgs));
+    if (!data.sections.length && !data.quiz.length) throw { code: 'empty_completion' };
+    openDash(data, null, false, clipped.length < text.length ? 'La scheda era molto lunga: ho usato solo la prima parte. Controlla il contenuto con Modifica.' : '');
+  } catch(err){
+    show('home');
+    const c = err && err.code;
+    homeErr(c === 'cancelled' ? '' :
+      c === 'not_granted' ? 'Per creare la dashboard serve il tuo consenso a usare Claude. Riprova e conferma la richiesta.' :
+      c === 'rate_limited' ? 'Troppe richieste in poco tempo. Aspetta un minuto e riprova.' :
+      c === 'prompt_too_large' ? 'La scheda è troppo lunga. Prova a caricarne solo una parte.' :
+      (c === 'image_rejected' || c === 'images_unavailable') ? 'Claude non ha potuto leggere una delle immagini. Prova con foto più nitide o in JPG.' :
+      'Claude non è riuscito a preparare la dashboard (' + (c || 'errore') + '). Riprova tra poco.');
+  }
+});
+$('#cancel').addEventListener('click', () => { if (abortCtl) abortCtl.abort(); show('home'); });
+
+/* ---------- Dashboard ---------- */
+function openDash(data, id, isExample, bannerMsg){
+  S.data = data; S.id = id; S.isExample = !!isExample; S.dirty = !id && !isExample; S.editing = false;
+  $('#banner').innerHTML = bannerMsg ? `<div class="banner">${esc(bannerMsg)}</div>` : (isExample ? `<div class="banner">Questa è una dashboard di esempio. Prova i pulsanti e la scheda Infografica, poi clicca <b>Modifica</b> per vedere l'editor.</div>` : '');
+  $('#ask').hidden = true;
+  show('dash'); renderDash();
+}
+function setStatus(){
+  const st = $('#status');
+  if (S.editing) { st.className = 'status'; st.textContent = 'Stai modificando'; }
+  else if (S.dirty) { st.className = 'status dirty'; st.textContent = 'Modifiche non salvate'; }
+  else if (S.id) { st.className = 'status'; st.textContent = 'Salvata'; }
+  else st.textContent = '';
+  $('#save').disabled = !db || (!S.dirty && !!S.id);
+  $('#save').title = db ? '' : 'Archivio non disponibile in questa vista';
+  $('#ask-toggle').hidden = !sample;
+  $('#edit').textContent = S.editing ? '✓ Fine modifica' : '✎ Modifica';
+  $('#edit').classList.toggle('primary', S.editing);
+}
+function renderDash(){
+  setStatus();
+  const root = $('#dash-root');
+  try{ if (window.speechSynthesis) speechSynthesis.cancel(); }catch(_){}
+  if (S.editing) renderEditor(root); else DashRender.mount(root, S.data, { images: IMGS });
+}
+function markDirty(){ S.dirty = true; setStatus(); }
+
+$('#back').addEventListener('click', () => {
+  if (S.dirty && db && !S.isExample && $('#back').dataset.sure !== '1') { $('#back').dataset.sure = '1'; $('#back').textContent = 'Esci senza salvare?'; setTimeout(()=>{ $('#back').dataset.sure=''; $('#back').textContent='← Le mie dashboard'; }, 3000); return; }
+  $('#back').dataset.sure = ''; $('#back').textContent = '← Le mie dashboard';
+  show('home');
+});
+$('#go-home').addEventListener('click', () => $('#back').click());
+$('#edit').addEventListener('click', () => { S.editing = !S.editing; if (!S.editing) S.data = normalize(S.data); renderDash(); });
+
+$('#save').addEventListener('click', async () => {
+  if (!db) return;
+  S.data = normalize(S.data);
+  const btn = $('#save'); btn.disabled = true;
+  try {
+    for (const k of usedKeys(S.data)) {
+      if (SAVED.has(k) || !IMGS[k]) continue;
+      await db.collection('images').doc(k).set({ dataUrl: IMGS[k], createdAt: Date.now() });
+      SAVED.add(k);
+    }
+    const doc = { title: S.data.title, subject: S.data.subject, level: S.data.level, sourceName: S.sourceName || '', data: S.data, updatedAt: Date.now() };
+    if (S.id) await db.collection('dashboards').doc(S.id).set(doc);
+    else { const ref = await db.collection('dashboards').add(doc); S.id = ref.id; }
+    S.isExample = false; S.dirty = false; toast('Dashboard salvata');
+  } catch(err){ toast(err && err.code === 'not_granted' ? 'Non hai il permesso di salvare qui' : err && err.code === 'invalid_argument' ? 'Un’immagine è troppo grande: sostituiscila e riprova' : 'Salvataggio non riuscito, riprova'); }
+  setStatus();
+});
+
+/* ---------- Esportazione ---------- */
+function buildExport(data){
+  const imgs = {}; usedKeys(data).forEach(k => { if (IMGS[k]) imgs[k] = IMGS[k]; });
+  const json = JSON.stringify(data).replace(/</g,'\\u003c');
+  const ijson = JSON.stringify(imgs).replace(/</g,'\\u003c');
+  const css = document.getElementById('dashcss').textContent;
+  const js = document.getElementById('dashjs').textContent;
+  return `<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(data.title)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<style>body{margin:0;padding:0 16px}${css}</style></head>
+<body><div id="app"></div>
+<script>${js}<\/script>
+<script>DashRender.mount(document.getElementById('app'), ${json}, { images: ${ijson} });<\/script>
+</body></html>`;
+}
+$('#export').addEventListener('click', async () => {
+  S.data = normalize(S.data);
+  const html = buildExport(S.data);
+  const name = (S.data.title || 'dashboard').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50) + '.html';
+  if (downloads) {
+    try { await downloads.save({ filename: name, data: new Blob([html], { type: 'text/html' }) }); toast('File pronto: ' + name); return; }
+    catch(err){ if (err && err.code === 'declined') return; }
+  }
+  try { await navigator.clipboard.writeText(html); toast('HTML copiato: incollalo in un file .html'); }
+  catch(_){ toast('Esportazione non disponibile in questa vista'); }
+});
+
+/* ---------- Chiedi a Claude ---------- */
+$('#ask-toggle').addEventListener('click', () => { $('#ask').hidden = !$('#ask').hidden; if (!$('#ask').hidden) $('#ask-text').focus(); });
+$('#ask-close').addEventListener('click', () => $('#ask').hidden = true);
+$('#ask-chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('#ask-text').value = b.dataset.p; $('#ask-text').focus(); } });
+$('#ask-go').addEventListener('click', async () => {
+  const req = $('#ask-text').value.trim(); if (!req || !sample) return;
+  const btn = $('#ask-go'); btn.disabled = true; $('#ask-note').textContent = 'Claude sta modificando la dashboard…';
+  try {
+    const res = await sample.json(`Sei un docente di scuola media in Ticino esperto di didattica inclusiva. Ecco una dashboard didattica in JSON. Applica SOLO la modifica richiesta dal docente, lasciando invariato il resto. Scrivi in italiano. Le parole chiave evidenziate vanno tra ** **.
+I campi "image" contengono codici di immagini già caricate (es. "i_abc123"): copiali identici; puoi spostarli tra sezioni e infografica o lasciarli vuoti (""), ma non inventarne di nuovi.
+
+Richiesta del docente: ${req}
+
+Rispondi SOLO con il JSON completo aggiornato, con la stessa forma della dashboard attuale.
+
+DASHBOARD ATTUALE:
+${JSON.stringify(S.data)}`, { modelTier: 'default', cache: false, onText: ({ text }) => { $('#ask-note').textContent = 'Claude sta scrivendo… ' + text.length.toLocaleString('it-CH') + ' caratteri'; } });
+    const d = normalize(res);
+    [...d.sections, ...d.infographic.items].forEach(x => { if (x.image && !IMGS[x.image]) x.image = ''; });
+    if (!d.sections.length && !d.quiz.length) throw { code: 'empty_completion' };
+    S.data = d; markDirty(); renderDash();
+    $('#ask-text').value = ''; $('#ask-note').textContent = 'Modifica applicata. Se non ti convince, correggi con Modifica.';
+  } catch(err){
+    $('#ask-note').textContent = err && err.code === 'rate_limited' ? 'Troppe richieste: aspetta un minuto.' : 'Non sono riuscito ad applicare la modifica. Riprova o usa Modifica.';
+  } finally { btn.disabled = false; }
+});
+
+/* ---------- Editor (pulsante Modifica) ---------- */
+function renderEditor(root){
+  const d = S.data;
+  const ta = (path, val, rows) => `<textarea data-path="${path}" rows="${rows||3}">${esc(val)}</textarea>`;
+  const inp = (path, val, ph) => `<input type="text" data-path="${path}" value="${esc(val)}" placeholder="${esc(ph||'')}">`;
+  const head = (label, list, i) => { const n = getPath(d, list).length; return `<div class="ed-item-head"><span>${label} ${i+1}</span><span>
+      ${i>0?`<button class="x" style="color:var(--ink-2)" data-move="${list}" data-i="${i}" data-dir="-1" aria-label="Sposta su">↑</button>`:''}
+      ${i<n-1?`<button class="x" style="color:var(--ink-2)" data-move="${list}" data-i="${i}" data-dir="1" aria-label="Sposta giù">↓</button>`:''}
+      <button class="x" data-remove="${list}" data-i="${i}">Elimina</button></span></div>`; };
+  const addBtn = (list, label) => `<button class="btn" data-add="${list}">+ ${label}</button>`;
+  const imgField = (path, key) => `<div class="ed-img">${key && IMGS[key] ? `<img src="${IMGS[key]}" alt="">` : ''}
+      <button class="btn" data-pickimg="${path}">${key && IMGS[key] ? 'Cambia immagine' : '+ Immagine'}</button>
+      ${key ? `<button class="x" data-rmimg="${path}">Togli immagine</button>` : ''}</div>`;
+
+  root.innerHTML = `<div class="ed">
+    <p class="hint">Modifica direttamente testi, immagini, domande e risposte. Per evidenziare una parola chiave scrivila tra due asterischi: <code>**parola**</code>. Clicca <b>Fine modifica</b> per vedere il risultato.</p>
+    <section class="ed-sec"><h3>Intestazione</h3>
+      <div class="field"><span class="label">Titolo</span>${inp('title', d.title)}</div>
+      <div class="ed-2"><div class="field"><span class="label">Materia</span>${inp('subject', d.subject)}</div><div class="field"><span class="label">Classe</span>${inp('level', d.level)}</div></div>
+      <div class="field"><span class="label">Introduzione</span>${ta('intro', d.intro, 2)}</div>
+      <div class="field"><span class="label">Obiettivi (uno per riga)</span><textarea data-lines="objectives" rows="3">${esc(d.objectives.join('\n'))}</textarea></div>
+    </section>
+    <section class="ed-sec"><h3>Sezioni di lettura <span>${addBtn('sections','Sezione')}</span></h3>
+      ${d.sections.map((s,i)=>`<div class="ed-item">${head('Sezione','sections',i)}${inp(`sections.${i}.title`, s.title, 'Titolo della sezione')}${ta(`sections.${i}.body`, s.body, 4)}
+        ${imgField(`sections.${i}.image`, s.image)}${s.image ? inp(`sections.${i}.imageAlt`, s.imageAlt, 'Didascalia dell’immagine') : ''}</div>`).join('') || '<p class="hint">Nessuna sezione.</p>'}
+    </section>
+    <section class="ed-sec"><h3>Infografica <span>${addBtn('infographic.items','Riquadro')}</span></h3>
+      <div class="field"><span class="label">Titolo dell'infografica</span>${inp('infographic.title', d.infographic.title, 'es. In sintesi')}</div>
+      <p class="hint">Ogni riquadro può avere un'immagine oppure un numero o una parola grande (es. 97%, 1291, Sole).</p>
+      ${d.infographic.items.map((it,i)=>`<div class="ed-item">${head('Riquadro','infographic.items',i)}
+        <div class="ed-2">${inp(`infographic.items.${i}.title`, it.title, 'Titolo breve')}${inp(`infographic.items.${i}.value`, it.value, 'Numero o parola grande (facoltativo)')}</div>
+        ${ta(`infographic.items.${i}.text`, it.text, 2)}${imgField(`infographic.items.${i}.image`, it.image)}</div>`).join('') || '<p class="hint">Nessun riquadro: l’infografica non verrà mostrata.</p>'}
+    </section>
+    <section class="ed-sec"><h3>Glossario <span>${addBtn('glossary','Parola')}</span></h3>
+      ${d.glossary.map((g,i)=>`<div class="ed-item">${head('Parola','glossary',i)}<div class="ed-2">${inp(`glossary.${i}.term`, g.term, 'Parola')}${inp(`glossary.${i}.def`, g.def, 'Definizione')}</div></div>`).join('') || '<p class="hint">Nessuna parola: il glossario non verrà mostrato.</p>'}
+    </section>
+    <section class="ed-sec"><h3>Flashcard <span>${addBtn('flashcards','Carta')}</span></h3>
+      ${d.flashcards.map((f,i)=>`<div class="ed-item">${head('Carta','flashcards',i)}<div class="ed-2">${ta(`flashcards.${i}.front`, f.front, 2)}${ta(`flashcards.${i}.back`, f.back, 2)}</div></div>`).join('') || '<p class="hint">Nessuna carta.</p>'}
+    </section>
+    <section class="ed-sec"><h3>Quiz <span>${addBtn('quiz','Domanda')}</span></h3>
+      <p class="hint">Il pallino verde indica la risposta giusta.</p>
+      ${d.quiz.map((q,i)=>`<div class="ed-item">${head('Domanda','quiz',i)}${inp(`quiz.${i}.q`, q.q, 'Testo della domanda')}
+        ${q.options.map((o,j)=>`<div class="ed-opt"><input type="radio" name="qa${i}" data-answer="${i}" value="${j}" ${q.answer===j?'checked':''} aria-label="Risposta giusta">${inp(`quiz.${i}.options.${j}`, o, 'Opzione')}${q.options.length>2?`<button class="x" data-rmopt="${i}" data-j="${j}" aria-label="Togli opzione">✕</button>`:''}</div>`).join('')}
+        ${q.options.length<5?`<div><button class="x" style="color:var(--accent)" data-addopt="${i}">+ Opzione</button></div>`:''}
+        <div class="field"><span class="label">Spiegazione mostrata dopo la risposta</span>${inp(`quiz.${i}.explain`, q.explain)}</div></div>`).join('') || '<p class="hint">Nessuna domanda.</p>'}
+    </section>
+    <section class="ed-sec"><h3>Vero o falso <span>${addBtn('truefalse','Affermazione')}</span></h3>
+      ${d.truefalse.map((t,i)=>`<div class="ed-item">${head('Affermazione','truefalse',i)}${inp(`truefalse.${i}.s`, t.s, 'Affermazione')}
+        <div class="ed-2"><select data-tfans="${i}"><option value="1" ${t.answer?'selected':''}>È vera</option><option value="0" ${!t.answer?'selected':''}>È falsa</option></select>${inp(`truefalse.${i}.explain`, t.explain, 'Spiegazione')}</div></div>`).join('') || '<p class="hint">Nessuna affermazione.</p>'}
+    </section>
+    <div><button class="btn primary" id="ed-done">✓ Fine modifica</button></div>
+  </div>`;
+}
+const BLANK = { sections:{title:'Nuova sezione',body:'',image:'',imageAlt:''}, 'infographic.items':{title:'',value:'',text:'',image:''}, glossary:{term:'',def:''}, flashcards:{front:'',back:''}, quiz:{q:'',options:['',''],answer:0,explain:''}, truefalse:{s:'',answer:true,explain:''} };
+function rerenderEditor(){ const y = window.scrollY; renderEditor($('#dash-root')); window.scrollTo(0, y); }
+$('#dash-root').addEventListener('input', e => {
+  if (!S.editing) return;
+  const t = e.target;
+  if (t.dataset.path) setPath(S.data, t.dataset.path, t.value);
+  else if (t.dataset.lines) S.data[t.dataset.lines] = t.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  else return;
+  markDirty();
+});
+$('#dash-root').addEventListener('change', e => {
+  if (!S.editing) return;
+  const t = e.target;
+  if (t.dataset.answer !== undefined) { S.data.quiz[+t.dataset.answer].answer = +t.value; markDirty(); }
+  else if (t.dataset.tfans !== undefined) { S.data.truefalse[+t.dataset.tfans].answer = t.value === '1'; markDirty(); }
+});
+/* scelta di un'immagine nell'editor */
+const picker = document.createElement('input'); picker.type = 'file'; picker.accept = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp'; picker.hidden = true; document.body.appendChild(picker);
+let pickPath = null;
+picker.addEventListener('change', async () => {
+  const f = picker.files[0]; picker.value = ''; if (!f || !pickPath) return;
+  try { const im = await fileToImg(f); const key = newKey(); IMGS[key] = compactDataUrl(im); setPath(S.data, pickPath, key);
+    const altPath = pickPath.replace(/\.image$/, '.imageAlt'); if (pickPath.startsWith('sections.') && !getPath(S.data, altPath)) setPath(S.data, altPath, baseName(f.name));
+    markDirty(); rerenderEditor(); }
+  catch(_){ toast('Immagine non leggibile: usa JPG, PNG o WebP'); }
+});
+$('#dash-root').addEventListener('click', e => {
+  if (!S.editing) return;
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, D = S.data;
+  if (b.id === 'ed-done') { $('#edit').click(); return; }
+  if (d.pickimg) { pickPath = d.pickimg; picker.click(); return; }
+  if (d.rmimg) { setPath(D, d.rmimg, ''); }
+  else if (d.add) { getPath(D, d.add).push(clone(BLANK[d.add])); }
+  else if (d.remove) { getPath(D, d.remove).splice(+d.i, 1); }
+  else if (d.move) { const a = getPath(D, d.move), i = +d.i, j = i + (+d.dir); [a[i], a[j]] = [a[j], a[i]]; }
+  else if (d.addopt !== undefined) { D.quiz[+d.addopt].options.push(''); }
+  else if (d.rmopt !== undefined) { const q = D.quiz[+d.rmopt], j = +d.j; q.options.splice(j,1); if (q.answer >= q.options.length || q.answer === j) q.answer = 0; else if (q.answer > j) q.answer--; }
+  else return;
+  markDirty(); rerenderEditor();
+  if (d.add) { const n = getPath(D, d.add).length - 1; const el = $('#dash-root').querySelector(`[data-path^="${d.add}.${n}."]`); if (el) el.focus(); }
+});
+
+/* avvio */
+show('home'); updateCreate();
+})();
+</script>
+
+</body></html>
