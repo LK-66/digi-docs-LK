@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 2: tested classes (1ª-4ª media), the class field on subjects (class_id) with checks and moves between classes, Ricerca Veloce search, Aggiorna Versione (PUT /api/dashboards/{id}/html) keeping saved data, subject page class label and back link, 'Name · Nª media' labels in the edit dialog, and regression. Backend pytest 21/21 pass (6 new tests plus 15 regression tests updated for the now-required class_id). All teacher and student UI flows pass end to end. One robustness issue: object storage sometimes fails and the backend returns 500 with no retry (seen 2 times in about 10 runs).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/dashboards/{id}/html, POST /api/subjects/{sid}/dashboards, GET /api/dashboards/{id}/html", "issue": "Object storage (integrations.emergentagent.com/objstore) sometimes returns 500/503. put_object/get_object errors are not caught, so the user gets a plain 500 with no message and no retry. Seen in backend.err.log during the tests. Some calls also took ~20s."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Search", "issue": "DashboardSearch loads /dashboards and /subjects once and never refreshes them. After the teacher adds, renames or deletes a dashboard on the same page, search results are stale until the page reloads.", "affected_selectors": ["[data-testid=input-search-dashboards]"]}
+    ],
+    "design_issues": [
+      {"screen": "Home search", "issues": ["The results dropdown does not close on an outside click or Escape. Only the clear button or emptying the input closes it."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_classes_replace.py", "/app/backend/tests/test_school_dashboards.py", "/app/test_reports/pytest/pytest_results_iter2.xml"],
+  "action_items": [
+    "Wrap store_html/get_object in try/except with 1-2 retries and return HTTPException(502, 'Archivio temporaneamente non disponibile, riprova') instead of a raw 500",
+    "Optional: reset or refetch DashboardSearch data when the input gets focus, or after changes",
+    "Optional: close the search dropdown on Escape or a click outside"
+  ],
+  "critical_code_review_comments": [
+    "replace_html writes to a new storage path each time (uuid), so duplicates that share the old storage_path are not affected. Verified by test.",
+    "HTML_CACHE grows without limit, and every replace adds a new entry. Consider an LRU cache or evicting the old path on replace.",
+    "HomePage.load() calls loadClasses on every load, and loadClasses also runs in its own effect, so /classes is fetched twice on mount. Minor.",
+    "Soft-deleted dashboards leave their kv_docs behind. Minor."
+  ],
+  "updated_files": ["/app/backend/tests/test_classes_replace.py (new)", "/app/backend/tests/test_school_dashboards.py (added class_id to subject create/update payloads, which is now required)"],
+  "success_rate": {"backend": "100% (21/21; replace flow flaky ~20% from object-storage 5xx)", "frontend": "100%"},
+  "flaky_tests": ["test_classes_replace.py replace tests: about 2 failures in 10 runs, caused by object-storage 500/503 errors, not by app logic"],
+  "test_credentials": "docente@scuola.ch / Docente2026! (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None left behind. TEST_ subjects and dashboards were created and then deleted by id. The 5 seeded dashboards were not modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Classes: GET /api/classes; tab testids are class-tab-{order+1}. A subject needs class_id (400 if invalid, 422 if missing). Replace: PUT /api/dashboards/{id}/html as multipart 'file'. KV writes require admin. Verified in UI: add subject in 2ª media (dialog defaults to the current tab), move it to 3ª media, upload, replace via btn-replace-html-<id> then the iframe shows the new content; search for 'verbi' gives 3 results labelled '1ª media · Subject'.",
+  "rca of the issue": "Flaky 500s on replace/upload/html GET: backend.err.log shows requests.HTTPError 500/503 from the objstore put_object/get_object calls inside store_html and dashboard_html. These are not handled, so FastAPI returns a generic 500. Fix: add retry with backoff and turn the error into a friendly 502/503."
+}

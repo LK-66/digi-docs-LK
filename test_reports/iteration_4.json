@@ -1,0 +1,42 @@
+{
+  "summary": "Iteration 4: tested 'Rigenera Dashboard' (reopen a lab-exported dashboard in the Laboratorio, edit it, save it again). Backend: 35/35 pytest pass, including 6 new tests in test_lab_edit.py; 3 stale tests from earlier iterations were updated. Frontend: the core feature is BROKEN. Opening /docente/laboratorio?modifica=<id> shows the top-bar banner, but the lab iframe never opens the dashboard: the shim throws 'ReferenceError: IMGS is not defined' and the lab stays on its home view. btn-lab-stop-edit is also broken: the URL is cleared, but the edit banner and the update box stay. These work: export creates a pronta dashboard with lab_editable=true; btn-edit-in-lab appears only on lab_editable cards and never for students; btn-export-update (PUT /html) updates in place, the viewer shows the edited content, title/subject stay the same and lab_editable stays true; 'Salva come nuova' creates a separate dashboard; ?modifica=<Verbi Tedeschi> shows the error toast and the lab still works. Regression OK: viewer, search, Strumenti tab.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/dashboards/{id}/html", "issue": "Sets lab_editable=is_lab_export(data) whatever the kind. A 'generatore' dashboard replaced with a lab export becomes lab_editable. The seed migration also requires kind=='pronta', so the two paths are inconsistent."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LabPage edit mode / shim.js edudash-open", "issue": "The dashboard is never opened in the lab. In laboratorio_docente.html all lab code is wrapped in an IIFE `(function(){ ... })();` (lines 657-1323), so IMGS, SAVED, openDash and normalize are NOT globals. The shim's handler fails with 'ReferenceError: IMGS is not defined' and posts edudash-open-failed. The parent shows the toast 'Non riesco ad aprire questa dashboard nel Laboratorio'. edudash-ready also reports lab:false. The comment in shim.js ('classic scripts share the global scope') is wrong for this file.", "selector": "[data-testid=lab-iframe] #v-dash, #banner", "priority": "CRITICAL"},
+      {"component": "LabPage btn-lab-stop-edit", "issue": "After the click the URL becomes /docente/laboratorio, but lab-edit-banner stays visible and the export dialog still shows export-update-box. Cause: setVersion runs before the router's transitioned setParams, so useEditTarget re-runs with the OLD editId and starts a new fetch. Then editId turns null and setTarget(null) runs, but the stale fetch resolves later and calls setTarget(meta) again. The effect has no cancel guard.", "selector": "[data-testid=btn-lab-stop-edit], [data-testid=lab-edit-banner]", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Edit mode after a failed open", "issue": "target (banner + update box) stays set even when edudash-open-failed arrives. The teacher can then open any other library item or the example and 'Aggiorna questa dashboard' overwrites the target with unrelated content. I confirmed this: the example overwrote TEST_Rigenera."},
+      {"flow": "?modifica=<non-lab id or bogus id>", "issue": "The error toast is shown twice (no cancel guard, the effect runs twice). A nonexistent id shows the misleading 'non è stata creata col Laboratorio' instead of 'non trovata'."}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_lab_edit.py", "/app/backend/tests/test_lab.py", "/app/backend/tests/test_classes_replace.py", "/app/test_reports/pytest/pytest_results_iter4.xml"],
+  "action_items": [
+    "CRITICAL: make the lab functions reachable from the shim. Without editing the seed HTML by hand, the simplest fix is a server-side injection in dashboard_html for kind=='laboratorio': replace the closing `show('home'); updateCreate();\\n})();` with `show('home'); updateCreate(); window.__edudashLab={openDash,normalize,IMGS,SAVED};\\n})();`. Alternatively, update the lab HTML (and the stored lab object) to expose them. Then change the shim to use window.__edudashLab.* and report lab:!!window.__edudashLab in edudash-ready.",
+    "HIGH: useEditTarget needs a cancel flag (let alive=true; cleanup sets alive=false; guard setTarget/send/toast). In btn-lab-stop-edit, also avoid bumping version before params change, or rely only on the editId change.",
+    "Clear target (or hide the update box) when edudash-open-failed arrives, so another dashboard cannot overwrite the target by mistake.",
+    "Distinguish a 404 from 'not a lab export' in the useEditTarget catch toast.",
+    "Optional: in replace_html, only set lab_editable=True when kind=='pronta' (consistent with the migration)."
+  ],
+  "critical_code_review_comments": [
+    "shim.js edudash-open handler depends on lab internals (IMGS/SAVED/openDash/normalize) being global; they are IIFE-scoped, so the handler fails every time.",
+    "useEditTarget: async Promise without cancellation, so stale setTarget calls and duplicate toasts happen.",
+    "The ExportSaveDialog update box shows whenever target is set; it does not check that the exported content is the opened target.",
+    "parseLabExport relies on lastIndexOf(', { images: ') inside the mount args. Image data URLs or text containing that sequence could break it (low risk)."
+  ],
+  "updated_files": ["/app/backend/tests/test_lab_edit.py (new)", "/app/backend/tests/test_lab.py (lab html/kv now need admin, as intended)", "/app/backend/tests/test_classes_replace.py (ignore the is_tools class)"],
+  "success_rate": {"backend": "100% (35/35)", "frontend": "~70%; the core 'open in lab' step and stop-edit fail"},
+  "test_credentials": "docente@scuola.ch / Docente2026!",
+  "seed_data_creation": "Created and deleted by id: TEST_Rigenera Esempio (6f5a16d1...) and TEST_Salva Nuova (d1974a24...). The pytest fixtures delete their own TEST_ dashboards. Seeded dashboards and the lab HTML were not modified, and the lab kv library was not touched.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Lab iframe [data-testid=lab-iframe]; example button [data-open-example]; editor title input[data-path=title]; #edit toggles the editor; #export opens the parent export-save-dialog. To debug postMessage, use add_init_script that pushes edudash* messages into window.__m (do NOT console.log inside a message listener: the Emergent script posts 'console' messages and loops). Storia (1ª media) subject id 31beb8d7-655b-4202-86cf-8492a8bc1ae6. Verbi Tedeschi id d041bf53-10e1-4981-8f2a-633b24748ca7. The search input is [data-testid=dashboard-search] input.",
+  "rca of the issue": "1) Open fails: the lab script (seed_html/laboratorio_docente.html, line 657) is wrapped in (function(){...})(), so top-level const/function names are closure-scoped. shim.js line 117 calls Object.assign(IMGS, ...), which throws ReferenceError and is caught, so it posts edudash-open-failed. Repro: log in, open /docente/laboratorio?modifica=<lab_editable id>; inside the iframe `typeof openDash === 'undefined'`. 2) Stop-edit: clicking X calls setParams({}) (React Router v7 wraps it in startTransition) and setVersion(v+1) (urgent). The urgent render re-runs useEditTarget with the old editId and a new frameKey and fetches again (seen in the network log: GET /dashboards/<id> and /html after the click). The transition then sets target=null, but the stale promise resolves and sets target again."
+}

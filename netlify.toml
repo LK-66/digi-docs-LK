@@ -1,0 +1,7 @@
+[build]
+  base = "frontend"
+  publish = "build"
+  command = '''test -n "$API_ORIGIN" && test -n "$REACT_APP_BACKEND_URL" && CI=false yarn build && printf '/api/*  %s/api/:splat  200!\n/*  /index.html  200\n' "$API_ORIGIN" > build/_redirects'''
+
+[build.environment]
+  NODE_VERSION = "20"

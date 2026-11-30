@@ -1,0 +1,1181 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Conjugueur français</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: banda d'intestazione con schede · colonna verbi a sinistra + area di lavoro a destra (una colonna su telefono).
+   Tema chiaro scelto deliberatamente (preferenza del docente): sfondo e colori sempre espliciti. */
+:root{
+  --paper:#F6F7FA; --card:#FFFFFF; --ink:#1A2340; --muted:#5A6380; --line:#DDE1EB; --soft:#EEF1F7;
+  --accent:#1E3A8A; --end:#B4233C; --endbg:#FBEAEC;
+  --g1:#2457C5; --g1bg:#E6EEFC; --g2:#16815A; --g2bg:#E2F4EC; --g3:#B45309; --g3bg:#FCEFDF; --g0:#6B4FA8; --g0bg:#EFEAF8;
+  --ok:#16815A; --okbg:#E2F4EC; --warn:#A16207; --warnbg:#FDF3D7; --bad:#B4233C; --badbg:#FBEAEC;
+  --f-display:"Literata", Georgia, "Times New Roman", serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--card)}
+.topin{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-size:1.45rem;font-weight:700}
+.brand h1 i{font-style:normal;color:var(--end)}
+.brand span{color:var(--muted);font-size:.9rem}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{border:1px solid transparent;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--muted);font-weight:700}
+nav.tabs button:hover{background:var(--soft);color:var(--ink)}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+main{padding-block:22px 60px}
+section.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#162c6b;color:#fff}
+.btn.ghost{border-color:transparent;background:none}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:.85rem}
+:focus-visible{outline:3px solid #8FB0F5;outline-offset:2px}
+input[type=text],input[type=search],select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+textarea{width:100%;min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.g1{background:var(--g1bg);color:var(--g1)} .g2{background:var(--g2bg);color:var(--g2)} .g3{background:var(--g3bg);color:var(--g3)} .g0{background:var(--g0bg);color:var(--g0)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.dot.g1{background:var(--g1)} .dot.g2{background:var(--g2)} .dot.g3{background:var(--g3)} .dot.g0{background:var(--g0)}
+.end{color:var(--end);font-weight:700}
+.aux{color:var(--muted)}
+
+/* Panoramica */
+.ov{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 80px);display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 110px)}
+.side .card{padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.vlist{overflow:auto;min-height:120px;flex:1;margin:0 -6px;padding:0}
+.vlist button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:6px 8px;border-radius:6px;cursor:pointer}
+.vlist button:hover{background:var(--soft)}
+.vlist button[aria-current="true"]{background:var(--ink);color:#fff}
+.vlist .tr{color:var(--muted);font-size:.8rem;margin-left:auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vlist button[aria-current="true"] .tr{color:#C9D2EA}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.vhead{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.vhead h2{font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.01em}
+.vhead .it{font-size:1.1rem;color:var(--muted);margin-top:4px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.note{background:var(--soft);border-radius:8px;padding:10px 14px;margin-top:14px;font-size:.95rem}
+.note b{color:var(--accent)}
+.nominal{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:16px}
+.nominal div{border-top:2px solid var(--line);padding-top:6px}
+.nominal .v{font-weight:700}
+.modehead{display:flex;align-items:baseline;gap:10px;margin:28px 0 10px;flex-wrap:wrap}
+.modehead h3{font-size:1.5rem}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.tcard.study{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.tcard .th{display:flex;align-items:flex-start;gap:6px;margin-bottom:6px}
+.tcard .th b{font-family:var(--f-display);font-size:1.05rem}
+.tcard .th small{display:block;color:var(--muted);font-size:.78rem}
+.tcard .th .sp{margin-left:auto}
+.tcard table{border-collapse:collapse;width:100%}
+.tcard td{padding:2px 0;vertical-align:top}
+.tcard td.p{color:var(--muted);padding-right:8px;white-space:nowrap;width:1%}
+.tcard .none{color:var(--muted);font-style:italic;font-size:.9rem}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:6px;width:30px;height:30px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.iconbtn:hover{border-color:var(--accent)}
+.iconbtn svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:12px}
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:.9rem}
+
+/* Regole */
+.prose{max-width:72ch}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+.groups .card h3{font-size:1.3rem;margin:6px 0}
+.tbl{overflow-x:auto;margin-top:10px}
+.tbl table{border-collapse:collapse;width:100%;font-size:.95rem}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px}
+.rule{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px}
+.rule h4{margin:0 0 4px;font-size:1rem}
+.rule .ex{margin-top:6px;font-size:.9rem}
+h2.sec{font-size:1.6rem;margin:34px 0 4px}
+
+/* Modelli */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mcard .mn{font-variant-numeric:tabular-nums;font-weight:700;color:var(--muted);font-size:.85rem}
+.mcard .mv{font-family:var(--f-display);font-size:1.25rem;font-weight:700}
+.mcard p{margin:0;font-size:.9rem}
+.mcard .uses{font-size:.82rem;color:var(--muted)}
+.mcard .row{margin-top:auto}
+
+/* I miei verbi */
+.mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.mine .card h3{font-size:1.2rem;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+.field select,.field input{width:100%}
+.preview{font-size:.9rem;margin-top:8px;min-height:1.5em}
+.vt{overflow-x:auto;margin-top:12px}
+.vt table{border-collapse:collapse;width:100%;font-size:.95rem}
+.vt th,.vt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.vt th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);position:sticky;top:0;background:var(--card)}
+.vt tr.in td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.msg{font-size:.9rem;margin-top:8px}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.confirm{display:inline-flex;gap:6px;align-items:center;background:var(--badbg);padding:4px 8px;border-radius:8px;font-size:.85rem}
+
+/* Allenamento */
+.train{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+.tsel fieldset{border:0;padding:0;margin:0 0 12px}
+.tsel legend{font-weight:700;font-family:var(--f-display);margin-bottom:4px}
+.tsel label{display:flex;gap:8px;align-items:center;padding:2px 0;cursor:pointer;font-size:.95rem}
+.tsel label small{color:var(--muted)}
+.extabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.extabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700}
+.extabs button[aria-selected="true"]{border-color:var(--accent);background:var(--g1bg);color:var(--accent)}
+.score{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.score .n{font-family:var(--f-display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.prompt{font-size:1.05rem}
+.prompt .vb{font-family:var(--f-display);font-size:1.8rem;font-weight:700}
+.prompt .tn{display:inline-block;margin-top:4px}
+.exrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0}
+.exrow .p{color:var(--muted);text-align:right;min-width:90px}
+.exrow input{width:100%}
+.exrow input.ok{border-color:var(--ok);background:var(--okbg)}
+.exrow input.near{border-color:var(--warn);background:var(--warnbg)}
+.exrow input.bad{border-color:var(--bad);background:var(--badbg)}
+.fb{font-size:.88rem;min-height:1.3em}
+.fb.ok{color:var(--ok)} .fb.near{color:var(--warn)} .fb.bad{color:var(--bad)}
+.accents{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+.accents button{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:34px;height:34px;cursor:pointer;font-size:1rem}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px}
+.choices button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:12px;cursor:pointer;text-align:left;font-size:1rem}
+.choices button:hover{border-color:var(--accent)}
+.choices button.ok{background:var(--okbg);border-color:var(--ok)}
+.choices button.bad{background:var(--badbg);border-color:var(--bad)}
+.review{margin-top:16px}
+.review li{margin-bottom:4px}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+@media (max-width: 860px){
+  .ov,.train{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;max-height:none}
+  .vlist{max-height:240px}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<header class="top">
+  <div class="wrap topin">
+    <div class="brand"><h1>Conjug<i>ueur</i></h1><span>i verbi francesi, tempo per tempo</span></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="panoramica" aria-selected="true">Panoramica</button>
+      <button role="tab" data-view="regole">Gruppi e regole</button>
+      <button role="tab" data-view="modelli">Modelli</button>
+      <button role="tab" data-view="verbi">I miei verbi</button>
+      <button role="tab" data-view="allenamento">Allenamento</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- ============ PANORAMICA ============ -->
+<section class="view" id="v-panoramica">
+  <div class="ov">
+    <aside class="side">
+      <div class="card">
+        <input type="search" id="ovSearch" placeholder="Cerca un verbo o una traduzione…" aria-label="Cerca un verbo">
+        <div class="seg" id="ovGroup">
+          <button aria-pressed="true" data-g="all">Tutti</button>
+          <button aria-pressed="false" data-g="1">1° gruppo</button>
+          <button aria-pressed="false" data-g="2">2° gruppo</button>
+          <button aria-pressed="false" data-g="3">3° gruppo</button>
+          <button aria-pressed="false" data-g="0">Ausiliari</button>
+        </div>
+        <select id="ovSource" aria-label="Quali verbi mostrare"></select>
+        <div class="vlist" id="ovList"></div>
+        <div class="small muted" id="ovCount"></div>
+      </div>
+    </aside>
+    <div id="ovMain"></div>
+  </div>
+</section>
+
+<!-- ============ REGOLE ============ -->
+<section class="view" id="v-regole" hidden>
+  <div class="prose">
+    <h2 style="font-size:2rem">I tre gruppi dei verbi francesi</h2>
+    <p class="muted">I verbi francesi si dividono in tre gruppi a seconda della terminazione dell'infinito e del modo in cui si coniugano. Il gruppo ti dice subito quali desinenze aspettarti.</p>
+  </div>
+  <div class="groups">
+    <div class="card"><span class="chip g1">1° gruppo · -er</span><h3>parler, aimer, manger</h3>
+      <p class="small">Tutti i verbi in <b>-er</b> (circa il 90% dei verbi), <b>tranne aller</b>. Sono regolari: si toglie <b>-er</b> e si aggiungono le desinenze. Alcuni hanno piccoli cambi ortografici (modelli 3.01–3.21).</p>
+      <div class="tbl"><table><tr><th>Presente</th><th>parler</th></tr>
+      <tr><td>je</td><td>parl<span class="end">e</span></td></tr><tr><td>tu</td><td>parl<span class="end">es</span></td></tr><tr><td>il/elle</td><td>parl<span class="end">e</span></td></tr><tr><td>nous</td><td>parl<span class="end">ons</span></td></tr><tr><td>vous</td><td>parl<span class="end">ez</span></td></tr><tr><td>ils/elles</td><td>parl<span class="end">ent</span></td></tr></table></div>
+      <p class="small muted">Participio passato in <b>-é</b> (parlé). Participio presente in -ant.</p></div>
+    <div class="card"><span class="chip g2">2° gruppo · -ir / -issant</span><h3>finir, choisir, réussir</h3>
+      <p class="small">Verbi in <b>-ir</b> che hanno il participio presente in <b>-issant</b> (finissant). Al plurale del presente, all'imperfetto e al congiuntivo compare <b>-iss-</b>. Sono regolari (modello 4).</p>
+      <div class="tbl"><table><tr><th>Presente</th><th>finir</th></tr>
+      <tr><td>je</td><td>fin<span class="end">is</span></td></tr><tr><td>tu</td><td>fin<span class="end">is</span></td></tr><tr><td>il/elle</td><td>fin<span class="end">it</span></td></tr><tr><td>nous</td><td>fin<span class="end">issons</span></td></tr><tr><td>vous</td><td>fin<span class="end">issez</span></td></tr><tr><td>ils/elles</td><td>fin<span class="end">issent</span></td></tr></table></div>
+      <p class="small muted">Participio passato in <b>-i</b> (fini). Trucco: se dici « nous …issons », è del 2° gruppo.</p></div>
+    <div class="card"><span class="chip g3">3° gruppo · irregolari</span><h3>aller, venir, prendre, voir</h3>
+      <p class="small">Tutti gli altri: <b>aller</b>, i verbi in <b>-ir</b> senza -issant (partir, venir, ouvrir), in <b>-oir</b> (voir, devoir) e in <b>-re</b> (prendre, faire). La radice spesso cambia: vanno imparati con il loro modello.</p>
+      <div class="tbl"><table><tr><th>Presente</th><th>Desinenze tipiche</th></tr>
+      <tr><td>je</td><td><span class="end">-s</span> / <span class="end">-x</span> / -e</td></tr><tr><td>tu</td><td><span class="end">-s</span> / <span class="end">-x</span> / -es</td></tr><tr><td>il/elle</td><td><span class="end">-t</span> / <span class="end">-d</span> / -e</td></tr><tr><td>nous</td><td><span class="end">-ons</span></td></tr><tr><td>vous</td><td><span class="end">-ez</span> (ma: dites, faites, êtes)</td></tr><tr><td>ils/elles</td><td><span class="end">-ent</span> (ma: vont, font, sont, ont)</td></tr></table></div>
+      <p class="small muted">Participio passato variabile: venu, pris, vu, fait, ouvert…</p></div>
+  </div>
+  <p class="small muted" style="margin-top:10px">Ausiliari: <b>être</b> e <b>avoir</b> sono irregolari e servono a formare tutti i tempi composti. Nel fascicolo i verbi sono numerati in quattro coniugazioni (1ª -er · 2ª -ir · 3ª -oir · 4ª -re): trovi questi numeri nella scheda <b>Modelli</b>.</p>
+
+  <h2 class="sec">Come si formano i tempi</h2>
+  <p class="muted prose">Quasi tutti i tempi si costruiscono a partire da poche forme di base. Se conosci queste « chiavi », puoi ricostruire il resto.</p>
+  <div class="tbl card"><table>
+    <tr><th>Tempo</th><th>Come si forma</th><th>1° gruppo</th><th>2° gruppo</th><th>3° gruppo</th></tr>
+    <tr><td><b>Présent</b><br><small class="muted">presente</small></td><td>radice + desinenze del gruppo</td><td>je parle</td><td>je finis</td><td>je prends</td></tr>
+    <tr><td><b>Imparfait</b><br><small class="muted">imperfetto</small></td><td>radice di <i>nous</i> al presente + <span class="end">-ais -ais -ait -ions -iez -aient</span> (unica eccezione: être → ét-)</td><td>nous parl-ons → je parl<span class="end">ais</span></td><td>nous finiss-ons → je finiss<span class="end">ais</span></td><td>nous pren-ons → je pren<span class="end">ais</span></td></tr>
+    <tr><td><b>Futur simple</b><br><small class="muted">futuro</small></td><td>infinito (senza la -e finale nei verbi in -re) + <span class="end">-ai -as -a -ons -ez -ont</span>; molti irregolari hanno una radice propria (ir-, ser-, aur-, fer-, viendr-, verr-, pourr-, voudr-, devr-, saur-)</td><td>je parler<span class="end">ai</span></td><td>je finir<span class="end">ai</span></td><td>je prendr<span class="end">ai</span></td></tr>
+    <tr><td><b>Conditionnel présent</b><br><small class="muted">condizionale</small></td><td>radice del futuro + desinenze dell'imperfetto <span class="end">-ais -ais -ait -ions -iez -aient</span></td><td>je parler<span class="end">ais</span></td><td>je finir<span class="end">ais</span></td><td>je prendr<span class="end">ais</span></td></tr>
+    <tr><td><b>Passé simple</b><br><small class="muted">passato remoto</small></td><td>tre tipi di desinenze: <span class="end">-ai -as -a -âmes -âtes -èrent</span> (tutti i verbi in -er) · <span class="end">-is -is -it -îmes -îtes -irent</span> · <span class="end">-us -us -ut -ûmes -ûtes -urent</span> (venir/tenir: <span class="end">-ins</span>)</td><td>je parl<span class="end">ai</span></td><td>je fin<span class="end">is</span></td><td>je pr<span class="end">is</span>, je l<span class="end">us</span></td></tr>
+    <tr><td><b>Subjonctif présent</b><br><small class="muted">congiuntivo presente</small></td><td>radice di <i>ils</i> al presente + <span class="end">-e -es -e -ions -iez -ent</span>; nous e vous come all'imperfetto. Irregolari: être, avoir, aller, faire, pouvoir, savoir, vouloir, valoir, falloir</td><td>qu'ils parl-ent → que je parl<span class="end">e</span></td><td>qu'ils finiss-ent → que je finiss<span class="end">e</span></td><td>qu'ils prenn-ent → que je prenn<span class="end">e</span></td></tr>
+    <tr><td><b>Subjonctif imparfait</b><br><small class="muted">congiuntivo imperfetto</small></td><td>2ª persona singolare del passé simple + <span class="end">-se -ses -^t -sions -siez -sent</span> (circonflesso alla 3ª sing.)</td><td>tu parlas → que je parla<span class="end">sse</span>, qu'il parl<span class="end">ât</span></td><td>que je fini<span class="end">sse</span>, qu'il fin<span class="end">ît</span></td><td>que je pri<span class="end">sse</span>, qu'il pr<span class="end">ît</span></td></tr>
+    <tr><td><b>Impératif</b><br><small class="muted">imperativo</small></td><td>tu, nous, vous del presente, senza pronome. Nei verbi in -er (e ouvrir, offrir, cueillir…) la 2ª sing. perde la -s: parle!, va! Irregolari: sois, aie, sache, veuille</td><td>parle, parlons, parlez</td><td>finis, finissons, finissez</td><td>prends, prenons, prenez</td></tr>
+    <tr><td><b>Participe présent</b><br><small class="muted">participio presente / gerundio</small></td><td>radice di <i>nous</i> + <span class="end">-ant</span> (eccezioni: étant, ayant, sachant). Gerundio = en + participio presente</td><td>parlant, en parlant</td><td>finissant</td><td>prenant</td></tr>
+  </table></div>
+
+  <h2 class="sec">I tempi composti</h2>
+  <div class="rules">
+    <div class="rule"><h4>Ausiliare + participio passato</h4><p class="small">Ogni tempo semplice ha il suo tempo composto: si coniuga l'ausiliare nel tempo semplice corrispondente e si aggiunge il participio passato.</p>
+      <div class="tbl"><table><tr><th>Tempo composto</th><th>ausiliare al…</th><th>esempio</th></tr>
+      <tr><td>Passé composé</td><td>présent</td><td>j'ai parlé</td></tr><tr><td>Plus-que-parfait</td><td>imparfait</td><td>j'avais parlé</td></tr><tr><td>Passé antérieur</td><td>passé simple</td><td>j'eus parlé</td></tr><tr><td>Futur antérieur</td><td>futur simple</td><td>j'aurai parlé</td></tr><tr><td>Conditionnel passé</td><td>conditionnel présent</td><td>j'aurais parlé</td></tr><tr><td>Subjonctif passé</td><td>subjonctif présent</td><td>que j'aie parlé</td></tr><tr><td>Subjonctif plus-que-parfait</td><td>subjonctif imparfait</td><td>que j'eusse parlé</td></tr><tr><td>Impératif passé</td><td>impératif</td><td>aie parlé</td></tr></table></div></div>
+    <div class="rule"><h4>Quando si usa être</h4><p class="small">La maggior parte dei verbi usa <b>avoir</b>. Usano <b>être</b>:</p>
+      <p class="small">• i verbi di movimento e cambiamento di stato: <b>aller, venir, arriver, partir, entrer, sortir, monter, descendre, naître, mourir, tomber, rester, retourner, devenir, revenir, rentrer, décéder</b> e i loro composti;<br>• <b>tutti i verbi pronominali</b>: je me suis levé(e), elle s'est habillée.</p>
+      <p class="small muted">Trucco: « Dr & Mrs Vandertramp » (devenir, revenir, monter, rester, sortir, venir, aller, naître, descendre, entrer, rentrer, tomber, retourner, arriver, mourir, partir).</p></div>
+    <div class="rule"><h4>Accordo del participio</h4><p class="small">Con <b>être</b> il participio si accorda con il soggetto: <b>-e</b> al femminile, <b>-s</b> al plurale.</p>
+      <p class="ex">il est allé · elle est allé<span class="end">e</span> · ils sont allé<span class="end">s</span> · elles sont allé<span class="end">es</span></p>
+      <p class="small">Con <b>avoir</b> il participio resta invariato (j'ai mangé, elles ont mangé), tranne quando il complemento oggetto diretto viene prima: <i>la pomme que j'ai mangé<span class="end">e</span></i>.</p>
+      <p class="small muted">Nelle tabelle trovi (e) e (e)s per ricordarti l'accordo.</p></div>
+    <div class="rule"><h4>Pronomi ed elisione</h4><p class="small"><b>je → j'</b> davanti a vocale o h muta (j'aime, j'habite, ma je hais: h aspirata).<br><b>me, te, se → m', t', s'</b> davanti a vocale (je m'appelle).<br><b>que → qu'</b> davanti a il/elle/ils (qu'il parle).<br>All'imperativo pronominale: <b>lève-toi, levons-nous, levez-vous</b>.</p></div>
+  </div>
+
+  <h2 class="sec">Regole ortografiche del 1° gruppo</h2>
+  <p class="muted prose">I verbi in -er sono regolari nelle desinenze, ma alcuni cambiano leggermente la radice per conservare la pronuncia. Clicca su una regola per vedere il verbo modello coniugato.</p>
+  <div class="rules" id="ortho"></div>
+
+  <h2 class="sec">Verbi difettivi e impersonali</h2>
+  <p class="muted prose">Alcuni verbi non hanno tutte le forme. Gli impersonali si usano solo alla 3ª persona singolare (il pleut, il faut); altri esistono solo in poche forme.</p>
+  <div class="rules" id="defs"></div>
+</section>
+
+<!-- ============ MODELLI ============ -->
+<section class="view" id="v-modelli" hidden>
+  <div class="row" style="justify-content:space-between">
+    <div class="prose"><h2 style="font-size:2rem">Modelli di coniugazione</h2><p class="muted" style="margin:4px 0 0">Tutti i modelli del fascicolo, con il verbo-esempio e la regola. Ogni verbo della lista è collegato al suo modello.</p></div>
+    <input type="search" id="mSearch" placeholder="Cerca modello o verbo…" aria-label="Cerca modello">
+  </div>
+  <div id="mBody"></div>
+</section>
+
+<!-- ============ I MIEI VERBI ============ -->
+<section class="view" id="v-verbi" hidden>
+  <div class="mine">
+    <div class="card">
+      <h3>Aggiungi un verbo</h3>
+      <div class="row">
+        <label class="field"><span class="lbl">Infinito</span><input type="text" id="addInf" placeholder="es. arroser, se lever"></label>
+        <label class="field"><span class="lbl">Traduzione</span><input type="text" id="addIt" placeholder="es. innaffiare"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="field"><span class="lbl">Modello</span><select id="addModel"></select></label>
+        <label class="field" style="max-width:150px"><span class="lbl">Ausiliare</span><select id="addAux"><option value="">automatico</option><option value="avoir">avoir</option><option value="être">être</option></select></label>
+      </div>
+      <div class="preview" id="addPrev"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="addBtn">Aggiungi alla raccolta</button><label class="tog"><input type="checkbox" id="addToList" checked> anche nella lista attiva</label></div>
+      <div class="msg" id="addMsg"></div>
+    </div>
+    <div class="card">
+      <h3>Carica una lista da file</h3>
+      <p class="small muted" style="margin-top:0">File di testo (.txt o .csv): un verbo per riga, con traduzione e modello facoltativi, separati da punto e virgola. Esempio: <code>arroser ; innaffiare</code> oppure <code>appeler ; chiamare ; 3.12</code>. Puoi anche incollare il testo qui sotto.</p>
+      <input type="file" id="fileIn" accept=".txt,.csv,text/plain,text/csv">
+      <textarea id="pasteIn" placeholder="manger ; mangiare&#10;finir ; finire&#10;prendre ; prendere" style="margin-top:10px"></textarea>
+      <div class="row" style="margin-top:10px">
+        <label class="field" style="min-width:180px"><span class="lbl">Metti i verbi nella lista</span><select id="impList"></select></label>
+        <button class="btn primary" id="impBtn" style="align-self:flex-end">Importa</button>
+      </div>
+      <div class="msg" id="impMsg"></div>
+    </div>
+    <div class="card">
+      <h3>Le mie liste</h3>
+      <div class="row">
+        <label class="field"><span class="lbl">Lista attiva</span><select id="listSel"></select></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="listName" placeholder="Nome della lista" style="flex:1">
+        <button class="btn" id="listNew">Nuova</button>
+        <button class="btn" id="listRen">Rinomina</button>
+        <span id="listDelWrap"><button class="btn danger" id="listDel">Elimina</button></span>
+      </div>
+      <p class="small muted">La lista attiva è quella usata in Allenamento e nel filtro « Lista attiva » della Panoramica. Spunta i verbi nella tabella qui sotto per aggiungerli o toglierli.</p>
+      <div class="row"><button class="btn sm" id="selAll">Aggiungi tutti i verbi visibili</button><button class="btn sm" id="selNone">Svuota la lista</button><button class="btn sm" id="expBtn">Copia la lista come testo</button></div>
+      <div class="msg" id="listMsg"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="font-size:1.2rem">Tutti i verbi <span class="muted small" id="vtCount"></span></h3>
+      <div class="row">
+        <input type="search" id="vtSearch" placeholder="Filtra…" aria-label="Filtra verbi">
+        <select id="vtGroup" aria-label="Gruppo"><option value="all">Tutti i gruppi</option><option value="1">1° gruppo</option><option value="2">2° gruppo</option><option value="3">3° gruppo</option><option value="0">Ausiliari</option></select>
+        <label class="tog"><input type="checkbox" id="vtOnly"> solo lista attiva</label>
+      </div>
+    </div>
+    <div class="vt"><table><thead><tr><th>Lista</th><th>Verbo</th><th>Traduzione</th><th>Gruppo</th><th>Modello</th><th></th></tr></thead><tbody id="vtBody"></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ ALLENAMENTO ============ -->
+<section class="view" id="v-allenamento" hidden>
+  <div class="train">
+    <aside class="card tsel">
+      <label class="field" style="margin-bottom:12px"><span class="lbl">Verbi da allenare</span><select id="trList"></select></label>
+      <div class="small muted" id="trInfo" style="margin-bottom:12px"></div>
+      <div class="lbl" style="margin-bottom:6px">Tempi da sapere</div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn sm" data-preset="base">Base</button>
+        <button class="btn sm" data-preset="ind">Indicativo</button>
+        <button class="btn sm" data-preset="all">Tutti</button>
+        <button class="btn sm" data-preset="none">Nessuno</button>
+      </div>
+      <div id="tenseBoxes"></div>
+      <label class="tog" style="margin-top:6px"><input type="checkbox" id="optAcc"> accetta risposte senza accenti</label>
+    </aside>
+    <div>
+      <div class="extabs" role="tablist" id="exTabs">
+        <button role="tab" data-ex="table" aria-selected="true">Coniuga tutto il tempo</button>
+        <button role="tab" data-ex="single" aria-selected="false">Una forma</button>
+        <button role="tab" data-ex="mc" aria-selected="false">Scelta multipla</button>
+        <button role="tab" data-ex="which" aria-selected="false">Riconosci il tempo</button>
+      </div>
+      <div class="card">
+        <div class="score"><div><div class="lbl">Corrette</div><div class="n" id="scOk">0</div></div><div><div class="lbl">Tentativi</div><div class="n" id="scTot">0</div></div><div><div class="lbl">Di fila</div><div class="n" id="scStreak">0</div></div><div class="bar" aria-hidden="true"><i id="scBar"></i></div><button class="btn sm ghost" id="scReset">Azzera</button></div>
+        <div id="exArea"></div>
+      </div>
+      <div class="review card" id="reviewBox" hidden><h3 style="font-size:1.1rem;margin-bottom:8px">Da ripassare</h3><ul id="reviewList" class="small"></ul></div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+/* ===== Motore di coniugazione francese (modelli dal fascicolo "Modèles de conjugaison") ===== */
+// p = présent (6) · fs = radice futuro · ps = [radice, tipo] passé simple · pp = participio passato
+// override facoltativi: imp (radice imperfetto), sub (6), subI (6), imper (3), ppres, persons, cons (consonante variabile)
+const M = {
+"1":   {g:"aux", ex:"avoir", end:"avoir", p:"ai as a avons avez ont", fs:"aur", ps:["e","u"], pp:"eu", sub:"aie aies ait ayons ayez aient", imper:"aie ayons ayez", ppres:"ayant", note:"Verbo ausiliare: serve a formare i tempi composti della maggior parte dei verbi."},
+"2":   {g:"aux", ex:"être", end:"être", p:"suis es est sommes êtes sont", fs:"ser", ps:["f","u"], pp:"été", imp:"ét", sub:"sois sois soit soyons soyez soient", imper:"sois soyons soyez", ppres:"étant", note:"Verbo ausiliare: forma i tempi composti dei verbi di movimento/cambiamento di stato e dei verbi pronominali. Il participio été è invariabile."},
+"3":   {g:1, ex:"aimer", end:"er", p:"aime aimes aime aimons aimez aiment", fs:"aimer", ps:["aim","a"], pp:"aimé", note:"Modello base del 1° gruppo: contiene la maggior parte dei verbi francesi."},
+"3.01":{g:1, ex:"agréer", end:"er", p:"agrée agrées agrée agréons agréez agréent", fs:"agréer", ps:["agré","a"], pp:"agréé", note:"Verbi in -éer: mantengono la é del tema in tutte le forme, anche quando la desinenza è in e (j'agrée, part. pass. f. agréée)."},
+"3.02":{g:1, ex:"envier", end:"er", p:"envie envies envie envions enviez envient", fs:"envier", ps:["envi","a"], pp:"envié", note:"Verbi in -ier: mantengono la i del tema in tutte le forme, anche davanti a desinenza in i (que nous enviions)."},
+"3.03":{g:1, ex:"jouer", end:"er", p:"joue joues joue jouons jouez jouent", fs:"jouer", ps:["jou","a"], pp:"joué", note:"Verbi in -ouer e -uer: la e finale al futuro e al condizionale non si sente (je jouerai)."},
+"3.04":{g:1, ex:"déléguer", end:"éguer", p:"délègue délègues délègue déléguons déléguez délèguent", fs:"déléguer", ps:["délégu","a"], pp:"délégué", note:"Verbi in -eguer/-equer: mantengono la u del tema in tutte le forme (nous déléguons). Nei verbi in -éguer la é della radice diventa è in alcune forme (ils délèguent)."},
+"3.05":{g:1, ex:"arguer", end:"er", p:"argue argues argue arguons arguez arguent", fs:"arguer", ps:["argu","a"], pp:"argué", note:"La u della radice si pronuncia in tutta la coniugazione e forma sillaba."},
+"3.06":{g:1, ex:"abroger", end:"ger", p:"abroge abroges abroge abrogeons abrogez abrogent", fs:"abroger", ps:["abroge","a"], pp:"abrogé", note:"Verbi in -ger: davanti a desinenza che inizia per a oppure o si aggiunge una e per mantenere il suono dolce della g (nous mangeons, je mangeais)."},
+"3.07":{g:1, ex:"forcer", end:"cer", p:"force forces force forçons forcez forcent", fs:"forcer", ps:["forç","a"], pp:"forcé", note:"Verbi in -cer: davanti a a oppure o la c diventa ç per mantenere il suono dolce (nous commençons, je commençais)."},
+"3.08":{g:1, ex:"acquiescer", end:"cer", p:"acquiesce acquiesces acquiesce acquiesçons acquiescez acquiescent", fs:"acquiescer", ps:["acquiesç","a"], pp:"acquiescé", note:"Verbi in -scer: davanti a a oppure o la c diventa ç per mantenere il suono dolce della sc (nous acquiesçons)."},
+"3.09":{g:1, ex:"dépecer", end:"ecer", p:"dépèce dépèces dépèce dépeçons dépecez dépècent", fs:"dépècer", ps:["dépeç","a"], pp:"dépecé", note:"Davanti a a/o la c diventa ç (je dépeçais); in alcune forme la e della radice diventa è (il dépèce)."},
+"3.10":{g:1, ex:"abréger", end:"éger", p:"abrège abrèges abrège abrégeons abrégez abrègent", fs:"abréger", ps:["abrége","a"], pp:"abrégé", note:"Verbi in -éger: si aggiunge una e davanti a a/o (nous protégeons); in alcune forme la é della radice diventa è (il protège)."},
+"3.11":{g:1, ex:"rapiécer", end:"écer", p:"rapièce rapièces rapièce rapiéçons rapiécez rapiècent", fs:"rapiécer", ps:["rapiéç","a"], pp:"rapiécé", note:"Verbi in -écer: la c diventa ç davanti ad a/o (je rapiéçais); in alcune forme la é diventa è (il rapièce)."},
+"3.12":{g:1, ex:"appeler", end:"eler", p:"appelle appelles appelle appelons appelez appellent", fs:"appeller", ps:["appel","a"], pp:"appelé", note:"Verbi in -eler (1): raddoppiano la l davanti a e muta per mantenere il suono aperto della e (j'appelle). Non prendono accenti (≠ 3.13)."},
+"3.13":{g:1, ex:"geler", end:"eler", p:"gèle gèles gèle gelons gelez gèlent", fs:"gèler", ps:["gel","a"], pp:"gelé", note:"Verbi in -eler (2): in alcune forme la e della radice diventa è (je gèle). Non raddoppiano mai la l (≠ 3.12)."},
+"3.14":{g:1, ex:"jeter", end:"eter", p:"jette jettes jette jetons jetez jettent", fs:"jetter", ps:["jet","a"], pp:"jeté", note:"Verbi in -eter (1): raddoppiano la t davanti a e muta (je jette). Non prendono accenti (≠ 3.15)."},
+"3.15":{g:1, ex:"acheter", end:"eter", p:"achète achètes achète achetons achetez achètent", fs:"achèter", ps:["achet","a"], pp:"acheté", note:"Verbi in -eter (2): in alcune forme la e della radice diventa è (j'achète). Non raddoppiano mai la t (≠ 3.14)."},
+"3.16":{g:1, ex:"soulever", end:"e?er", cons:"v", p:"soulève soulèves soulève soulevons soulevez soulèvent", fs:"soulèver", ps:["soulev","a"], pp:"soulevé", note:"Verbi in -emer, -ener, -eser, -ever: in alcune forme la e della radice diventa è (je lève, je mène). Non raddoppiano mai la consonante."},
+"3.17":{g:1, ex:"révéler", end:"é?er", cons:"l", p:"révèle révèles révèle révélons révélez révèlent", fs:"révéler", ps:["révél","a"], pp:"révélé", note:"Verbi in -é + consonante + er: nelle persone singolari e alla 3ª plurale del presente la é diventa è (je préfère, ils préfèrent)."},
+"3.18":{g:1, ex:"payer", end:"ayer", p:"paie paies paie payons payez paient", fs:"paier", ps:["pay","a"], pp:"payé", alt:"Forme alternative: je paye, tu payes, il paye, ils payent; futuro je payerai, condizionale je payerais.", note:"Verbi in -ayer: davanti a e muta la y può restare o diventare i (je paie oppure je paye)."},
+"3.19":{g:1, ex:"langueyer", end:"er", p:"langueye langueyes langueye langueyons langueyez langueyent", fs:"langueyer", ps:["languey","a"], pp:"langueyé", note:"Verbi in -eyer: conservano la y della radice in tutta la coniugazione."},
+"3.20":{g:1, ex:"nettoyer", end:"?yer", cons:"o", consRe:"([ou])", p:"nettoie nettoies nettoie nettoyons nettoyez nettoient", fs:"nettoier", ps:["nettoy","a"], pp:"nettoyé", note:"Verbi in -oyer e -uyer: davanti a e muta la y diventa sempre i (je nettoie, j'essuie)."},
+"3.21":{g:1, ex:"envoyer", end:"envoyer", p:"envoie envoies envoie envoyons envoyez envoient", fs:"enverr", ps:["envoy","a"], pp:"envoyé", note:"Davanti a e muta la y diventa i (j'envoie). Futuro e condizionale si formano sul modello di voir (j'enverrai)."},
+"3.22":{g:3, ex:"aller", end:"aller", p:"vais vas va allons allez vont", fs:"ir", ps:["all","a"], pp:"allé", sub:"aille ailles aille allions alliez aillent", imper:"va allons allez", note:"Verbo irregolare: la radice cambia (va-, all-, ir-, aill-). Pur finendo in -er appartiene al 3° gruppo. Ausiliare être."},
+"4":   {g:2, ex:"finir", end:"ir", p:"finis finis finit finissons finissez finissent", fs:"finir", ps:["fin","i"], pp:"fini", note:"Verbi in -ir con participio presente in -issant: aggiungono -iss- alle persone plurali del presente, all'imperfetto, al congiuntivo e al participio presente."},
+"4.01":{g:3, ex:"chauvir", end:"ir", p:"chauvis chauvis chauvit chauvons chauvez chauvent", fs:"chauvir", ps:["chauv","i"], pp:"chauvi", note:"Si coniuga come finir, ma alle persone plurali del presente, all'imperfetto, al congiuntivo presente e al participio presente segue il 1° gruppo."},
+"4.02":{g:2, ex:"haïr", end:"haïr", p:"hais hais hait haïssons haïssez haïssent", fs:"haïr", ps:["ha","ï"], pp:"haï", subI:"haïsse haïsses haït haïssions haïssiez haïssent", hAsp:1, note:"Mantiene la dieresi sulla i in tutte le forme tranne le persone singolari del presente e la 2ª sing. dell'imperativo (je hais, hais)."},
+"4.03":{g:3, ex:"servir", end:"?ir", cons:"v", consRe:"([^aeiouyéèêàâîïôû])", p:"sers sers sert servons servez servent", fs:"servir", ps:["serv","i"], pp:"servi", note:"Alle persone singolari del presente e alla 2ª sing. dell'imperativo perdono la consonante finale della radice (je dors, je sers, je pars)."},
+"4.04":{g:3, ex:"couvrir", end:"?rir", cons:"v", consRe:"([^aeiouyéèêàâîïôû])", p:"couvre couvres couvre couvrons couvrez couvrent", fs:"couvrir", ps:["couvr","i"], pp:"couvert", note:"Al presente indicativo, congiuntivo e imperativo si coniuga come il 1° gruppo (j'ouvre, ouvre!). Participio in -ert (ouvert, offert)."},
+"4.05":{g:3, ex:"fuir", end:"fuir", p:"fuis fuis fuit fuyons fuyez fuient", fs:"fuir", ps:["fu","i"], pp:"fui", note:"Davanti a desinenza in vocale (non e muta) aggiunge una y (nous fuyons); alla 1ª e 2ª pl. di imperfetto e congiuntivo: yi (que nous fuyions)."},
+"4.06":{g:3, ex:"acquérir", end:"quérir", p:"acquiers acquiers acquiert acquérons acquérez acquièrent", fs:"acquerr", ps:["acqu","i"], pp:"acquis", note:"La é della radice diventa iè davanti a sillaba muta (j'acquiers, qu'il acquière) e perde l'accento davanti a doppia r (j'acquerrai)."},
+"4.07":{g:3, ex:"venir", end:"enir", p:"viens viens vient venons venez viennent", fs:"viendr", ps:["v","in"], pp:"venu", note:"La radice cambia (vien-, viend-, ven-, vin-). Stesso modello per tenir e i composti (devenir, revenir, obtenir, retenir…)."},
+"4.08":{g:3, ex:"assaillir", end:"aillir", p:"assaille assailles assaille assaillons assaillez assaillent", fs:"assaillir", ps:["assaill","i"], pp:"assailli", note:"Al presente indicativo, congiuntivo e imperativo si coniuga come il 1° gruppo. Si distingue da couvrir per il participio passato."},
+"4.09":{g:3, ex:"cueillir", end:"cueillir", p:"cueille cueilles cueille cueillons cueillez cueillent", fs:"cueiller", ps:["cueill","i"], pp:"cueilli", note:"Si coniuga come il 1° gruppo tranne al passé simple e al congiuntivo imperfetto. Si distingue da assaillir al futuro e al condizionale (je cueillerai)."},
+"4.10":{g:3, ex:"mourir", end:"mourir", p:"meurs meurs meurt mourons mourez meurent", fs:"mourr", ps:["mour","u"], pp:"mort", note:"La radice cambia (meu-, mou-, part. mo-). Doppia r al futuro e al condizionale. Ausiliare être."},
+"4.11":{g:3, ex:"vêtir", end:"vêtir", p:"vêts vêts vêt vêtons vêtez vêtent", fs:"vêtir", ps:["vêt","i"], pp:"vêtu", note:"Come servir, ma alle persone singolari del presente e alla 2ª sing. dell'imperativo mantiene la t della radice."},
+"4.12":{g:3, ex:"courir", end:"courir", p:"cours cours court courons courez courent", fs:"courr", ps:["cour","u"], pp:"couru", note:"Una sola radice; al futuro e al condizionale ci sono due r (je courrai)."},
+"4.13":{g:3, ex:"faillir", end:"faillir", p:"faillis faillis faillit faillissons faillissez faillissent", fs:"faillir", ps:["faill","i"], pp:"failli", def:1, note:"Verbo difettivo: si usa soprattutto all'infinito e ai tempi composti (j'ai failli tomber = per poco non cadevo)."},
+"4.14":{g:3, ex:"bouillir", end:"bouillir", p:"bous bous bout bouillons bouillez bouillent", fs:"bouillir", ps:["bouill","i"], pp:"bouilli", note:"Alle persone singolari del presente e alla 2ª sing. dell'imperativo la radice è bou- (je bous)."},
+"4.15":{g:3, ex:"gésir", end:"gésir", p:"gis gis gît gisons gisez gisent", fs:null, ps:null, pp:null, sub:null, imper:null, ppres:"gisant", def:1, note:"Verbo difettivo: solo presente, imperfetto e participio presente (ci-gît = qui giace)."},
+"4.16":{g:3, ex:"saillir", end:"saillir", p:"saille saille saille saillons saillez saillent", fs:"sailler", ps:["saill","i"], pp:"sailli", persons:[2,5], def:1, note:"Verbo difettivo: solo 3ª persona singolare e plurale. Futuro e condizionale sul modello del 1° gruppo (il saillera)."},
+"4.17":{g:3, ex:"ouïr", end:"ouïr", p:"ois ois oit oyons oyez oient", fs:"ouïr", ps:["ou","ï"], pp:"ouï", subI:"ouïsse ouïsses ouït ouïssions ouïssiez ouïssent", def:1, note:"Usato soprattutto all'infinito, al participio passato e ai tempi composti (j'ai ouï dire)."},
+"5":   {g:3, ex:"dire", end:"dire", p:"dis dis dit disons dites disent", fs:"dir", ps:["d","i"], pp:"dit", note:"Attenzione: vous dites (non *disez). Stesso modello: redire."},
+"5.01":{g:3, ex:"maudire", end:"maudire", p:"maudis maudis maudit maudissons maudissez maudissent", fs:"maudir", ps:["maud","i"], pp:"maudit", note:"Si coniuga come finir (nous maudissons); se ne distingue per l'infinito e il participio passato."},
+"5.02":{g:3, ex:"prédire", end:"dire", p:"prédis prédis prédit prédisons prédisez prédisent", fs:"prédir", ps:["préd","i"], pp:"prédit", note:"Come dire, tranne la 2ª pers. pl. del presente e dell'imperativo: vous prédisez (anche contredire, interdire, médire)."},
+"5.03":{g:3, ex:"bruire", end:"bruire", p:"bruit bruit bruit bruissent bruissent bruissent", imp:"bruiss", fs:null, ps:null, pp:null, sub:"bruisse bruisse bruisse bruissent bruissent bruissent", imper:null, ppres:"bruissant", persons:[2,5], def:1, note:"Verbo difettivo: solo infinito, participio presente e 3ª persone di presente, imperfetto e congiuntivo presente."},
+"5.04":{g:3, ex:"rire", end:"rire", p:"ris ris rit rions riez rient", fs:"rir", ps:["r","i"], pp:"ri", note:"Alla 1ª e 2ª pl. di imperfetto e congiuntivo presente mantiene la i della radice + la i della desinenza (nous riions). Participio senza t (ri). Anche sourire."},
+"5.05":{g:3, ex:"conduire", end:"uire", p:"conduis conduis conduit conduisons conduisez conduisent", fs:"conduir", ps:["conduis","i"], pp:"conduit", note:"Radice in -uis- davanti a vocale (nous construisons). Participio con t (conduit, construit); nuire, luire, reluire fanno nui, lui, relui."},
+"5.06":{g:3, ex:"écrire", end:"crire", p:"écris écris écrit écrivons écrivez écrivent", fs:"écrir", ps:["écriv","i"], pp:"écrit", note:"In alcune forme la radice si allunga con una v (nous écrivons, j'écrivais). Anche décrire, inscrire."},
+"5.07":{g:3, ex:"suffire", end:"suffire", p:"suffis suffis suffit suffisons suffisez suffisent", fs:"suffir", ps:["suff","i"], pp:"suffi", note:"Come dire, ma il participio passato non prende la t (suffi)."},
+"5.08":{g:3, ex:"lire", end:"lire", p:"lis lis lit lisons lisez lisent", fs:"lir", ps:["l","u"], pp:"lu", note:"Al passé simple, al congiuntivo imperfetto e al participio passato la radice diventa lu- (je lus, lu). Anche relire, élire."},
+"5.09":{g:3, ex:"frire", end:"frire", p:"fris fris frit - - -", imp:"fris", fs:"frir", ps:null, pp:"frit", sub:null, imper:"fris - -", ppres:"frisant", persons:[0,1,2], def:1, note:"Verbo difettivo: solo singolare del presente, futuro e condizionale; nelle altre forme si usa faire frire."},
+"5.10":{g:3, ex:"occire", end:"occire", p:null, fs:null, ps:null, pp:"occis", sub:null, imper:null, ppres:null, def:1, note:"Verbo difettivo e arcaico: ha solo infinito, participio passato e tempi composti (j'ai occis)."},
+"6":   {g:3, ex:"devoir", end:"devoir", p:"dois dois doit devons devez doivent", fs:"devr", ps:["d","u"], pp:"dû", note:"Più radici (dev-, doiv-, du-). Participio dû con accento circonflesso solo al maschile singolare (due, dus, dues)."},
+"6.01":{g:3, ex:"mouvoir", end:"mouvoir", p:"meus meus meut mouvons mouvez meuvent", fs:"mouvr", ps:["m","u"], pp:"mû", note:"Più radici (meu-, mou-, mu-). Attenzione: émouvoir ha il participio ému, senza circonflesso."},
+"6.02":{g:3, ex:"vouloir", end:"vouloir", p:"veux veux veut voulons voulez veulent", fs:"voudr", ps:["voul","u"], pp:"voulu", sub:"veuille veuilles veuille voulions vouliez veuillent", imper:"veuille voulons veuillez", note:"Più radici (veu-, vou-, veuill-). Imperativo: veux/veuille, voulons, voulez/veuillez (veuillez = formula di cortesia)."},
+"6.03":{g:3, ex:"pouvoir", end:"pouvoir", p:"peux peux peut pouvons pouvez peuvent", fs:"pourr", ps:["p","u"], pp:"pu", sub:"puisse puisses puisse puissions puissiez puissent", imper:null, note:"Più radici (peu-, pou-, pour-, puiss-). Non si usa all'imperativo. Forma interrogativa: puis-je ?"},
+"6.04":{g:3, ex:"savoir", end:"savoir", p:"sais sais sait savons savez savent", fs:"saur", ps:["s","u"], pp:"su", sub:"sache saches sache sachions sachiez sachent", imper:"sache sachons sachez", ppres:"sachant", note:"Più radici (sa-, sav-, su-, sau-, sach-)."},
+"6.05":{g:3, ex:"valoir", end:"valoir", p:"vaux vaux vaut valons valez valent", fs:"vaudr", ps:["val","u"], pp:"valu", sub:"vaille vailles vaille valions valiez vaillent", note:"Più radici (val-, vau-, vaud-, vaill-). Prévaloir ha il congiuntivo regolare (que je prévale)."},
+"6.06":{g:3, ex:"recevoir", end:"cevoir", p:"reçois reçois reçoit recevons recevez reçoivent", fs:"recevr", ps:["reç","u"], pp:"reçu", note:"Davanti a o e u la c prende la cediglia per mantenere il suono dolce (je reçois, reçu). Anche apercevoir, décevoir."},
+"6.07":{g:3, ex:"voir", end:"voir", p:"vois vois voit voyons voyez voient", fs:"verr", ps:["v","i"], pp:"vu", note:"Più radici. Alla 1ª e 2ª pl. di imperfetto e congiuntivo presente: yi (nous voyions). Futuro con due r (je verrai)."},
+"6.07p":{g:3, ex:"prévoir", end:"prévoir", label:"6.07", p:"prévois prévois prévoit prévoyons prévoyez prévoient", fs:"prévoir", ps:["prév","i"], pp:"prévu", note:"Si coniuga come voir tranne al futuro e al condizionale: je prévoirai, je prévoirais."},
+"6.08":{g:3, ex:"pourvoir", end:"pourvoir", p:"pourvois pourvois pourvoit pourvoyons pourvoyez pourvoient", fs:"pourvoir", ps:["pourv","u"], pp:"pourvu", note:"Alla 1ª e 2ª pl. di imperfetto e congiuntivo presente prende una i dopo la y (nous pourvoyions)."},
+"6.09":{g:3, ex:"asseoir", end:"asseoir", p:"assieds assieds assied asseyons asseyez asseyent", fs:"assiér", ps:["ass","i"], pp:"assis", alt:"Seconda coniugazione ammessa: j'assois, tu assois, il assoit, nous assoyons, vous assoyez, ils assoient; futuro j'assoirai.", note:"Ha due coniugazioni (j'assieds / j'assois). Molto usato come pronominale: s'asseoir (je m'assieds)."},
+"6.10":{g:3, ex:"surseoir", end:"surseoir", p:"sursois sursois sursoit sursoyons sursoyez sursoient", fs:"surseoir", ps:["surs","i"], pp:"sursis", note:"Alla 1ª e 2ª pl. di imperfetto e congiuntivo presente prende una i dopo la y (nous sursoyions)."},
+"6.11":{g:3, ex:"seoir", end:"seoir", p:"sied sied sied siéent siéent siéent", imp:"sey", fs:"siér", ps:null, pp:null, sub:null, imper:null, ppres:"seyant", persons:[2,5], def:1, note:"Verbo difettivo e arcaico (= addirsi): solo le 3ª persone dei tempi semplici e i participi presenti seyant/séant."},
+"6.12":{g:3, ex:"pleuvoir", end:"pleuvoir", p:"pleut pleut pleut pleuvons pleuvez pleuvent", fs:"pleuvr", ps:["pl","u"], pp:"plu", imper:null, persons:[2], imps:1, note:"Verbo impersonale: ha solo la 3ª persona singolare di tutti i tempi e modi (il pleut, il a plu)."},
+"6.13":{g:3, ex:"falloir", end:"falloir", p:"faut faut faut - - -", imp:"fall", fs:"faudr", ps:["fall","u"], pp:"fallu", sub:"faille faille faille - - -", imper:null, ppres:null, persons:[2], imps:1, note:"Verbo impersonale (= bisognare): si usa solo all'infinito e alla 3ª pers. singolare (il faut, il fallait, il faudra)."},
+"6.14":{g:3, ex:"choir", end:"choir", p:"chois chois choit choyons choyez choient", imp:null, fs:"choir", ps:["ch","u"], pp:"chu", sub:null, imper:null, ppres:null, def:1, alt:"Futuro anche je cherrai.", note:"Verbo difettivo e arcaico (= cadere)."},
+"6.15":{g:3, ex:"déchoir", end:"déchoir", p:"déchois déchois déchoit déchoyons déchoyez déchoient", imp:null, fs:"déchoir", ps:["déch","u"], pp:"déchu", sub:"déchoie déchoies déchoie déchoyions déchoyiez déchoient", imper:null, ppres:null, def:1, alt:"Futuro anche je décherrai.", note:"Verbo difettivo: non ha imperfetto, imperativo e participio presente."},
+"6.16":{g:3, ex:"échoir", end:"échoir", p:"échoit échoit échoit échoient échoient échoient", imp:"échoy", fs:"échoir", ps:["éch","u"], pp:"échu", imper:null, ppres:"échéant", persons:[2,5], def:1, note:"Verbo difettivo (= scadere): solo 3ª persona singolare e plurale (le cas échéant = all'occorrenza)."},
+"6.17":{g:3, ex:"apparoir", end:"apparoir", p:"appert appert appert - - -", imp:null, fs:null, ps:null, pp:null, sub:null, imper:null, ppres:null, persons:[2], imps:1, def:1, note:"Verbo difettivo del linguaggio giuridico: solo infinito e 3ª sing. del presente (il appert = risulta)."},
+"7.00":{g:3, ex:"rendre", end:"re", p:"rends rends rend rendons rendez rendent", fs:"rendr", ps:["rend","i"], pp:"rendu", note:"Verbi in -andre, -endre, -ondre, -erdre, -ordre: conservano la d in tutte le forme e alla 3ª sing. del presente non prendono desinenza (il rend, il perd)."},
+"7.01":{g:3, ex:"prendre", end:"prendre", p:"prends prends prend prenons prenez prennent", fs:"prendr", ps:["pr","i"], pp:"pris", note:"Mantiene la d al singolare del presente e la perde al plurale (nous prenons); alla 3ª pl. raddoppia la n (ils prennent). Anche apprendre, comprendre, surprendre."},
+"7.02":{g:3, ex:"craindre", end:"aindre", p:"crains crains craint craignons craignez craignent", fs:"craindr", ps:["craign","i"], pp:"craint", note:"Perdono la d al presente; al plurale del presente, all'imperfetto, al passé simple e al congiuntivo la n diventa gn (nous craignons). Anche plaindre, contraindre."},
+"7.03":{g:3, ex:"reteindre", end:"eindre", p:"reteins reteins reteint reteignons reteignez reteignent", fs:"reteindr", ps:["reteign","i"], pp:"reteint", note:"Come craindre: n → gn (nous peignons). Anche peindre, éteindre, atteindre, teindre."},
+"7.04":{g:3, ex:"joindre", end:"oindre", p:"joins joins joint joignons joignez joignent", fs:"joindr", ps:["joign","i"], pp:"joint", note:"Come craindre: n → gn (nous joignons). Anche rejoindre."},
+"7.05":{g:3, ex:"oindre", end:"oindre", p:"oins oins oint oignons oignez oignent", fs:"oindr", ps:["oign","i"], pp:"oint", def:1, note:"Usato principalmente all'infinito e al participio (= ungere)."},
+"7.06":{g:3, ex:"poindre", end:"poindre", p:"poins poins point poignons poignez poignent", fs:"poindr", ps:["poign","i"], pp:"point", def:1, note:"Usato soprattutto al presente, al participio passato e alla 3ª sing. dei tempi semplici (le jour point = spunta il giorno)."},
+"7.07":{g:3, ex:"moudre", end:"moudre", p:"mouds mouds moud moulons moulez moulent", fs:"moudr", ps:["moul","u"], pp:"moulu", note:"Conserva la d al singolare del presente; in varie forme la d diventa l (nous moulons, moulu)."},
+"7.08":{g:3, ex:"coudre", end:"coudre", p:"couds couds coud cousons cousez cousent", fs:"coudr", ps:["cous","i"], pp:"cousu", note:"Conserva la d al singolare del presente; in varie forme la d diventa s (nous cousons, cousu)."},
+"7.09":{g:3, ex:"résoudre", end:"soudre", p:"résous résous résout résolvons résolvez résolvent", fs:"résoudr", ps:["résol","u"], pp:"résolu", note:"Perdono la d al singolare del presente; la radice passa da -sou- a -sol(v)- (nous résolvons). Absoudre e dissoudre: participio absous/dissous."},
+"7.10":{g:3, ex:"vaincre", end:"vaincre", p:"vaincs vaincs vainc vainquons vainquez vainquent", fs:"vaincr", ps:["vainqu","i"], pp:"vaincu", note:"Conserva la c, che davanti a vocale diventa qu (nous vainquons). 3ª sing.: il vainc. Anche convaincre."},
+"7.11":{g:3, ex:"paraître", end:"aître", p:"parais parais paraît paraissons paraissez paraissent", fs:"paraîtr", ps:["par","u"], pp:"paru", note:"Prendono il circonflesso sulla i davanti a t (il paraît, je paraîtrai). Anche connaître, reconnaître, disparaître, apparaître."},
+"7.12":{g:3, ex:"naître", end:"naître", p:"nais nais naît naissons naissez naissent", fs:"naîtr", ps:["naqu","i"], pp:"né", note:"Come paraître, tranne passé simple (je naquis), congiuntivo imperfetto e participio passato (né). Ausiliare être."},
+"7.13":{g:3, ex:"accroître", end:"croître", p:"accrois accrois accroît accroissons accroissez accroissent", fs:"accroîtr", ps:["accr","u"], pp:"accru", note:"Circonflesso sulla i davanti a t. Croître prende il circonflesso anche dove potrebbe confondersi con croire (je croîs, crû)."},
+"7.14":{g:3, ex:"repaître", end:"repaître", p:"repais repais repaît repaissons repaissez repaissent", fs:"repaîtr", ps:["rep","u"], pp:"repu", note:"Usato soprattutto come pronominale (se repaître = nutrirsi). Paître è difettivo: non ha passé simple, congiuntivo imperfetto e participio passato."},
+"7.15":{g:3, ex:"rompre", end:"rompre", p:"romps romps rompt rompons rompez rompent", fs:"rompr", ps:["romp","i"], pp:"rompu", note:"Conservano sempre la p; alla 3ª sing. aggiungono t (il rompt). Anche interrompre, corrompre."},
+"7.16":{g:3, ex:"battre", end:"ttre", p:"bats bats bat battons battez battent", fs:"battr", ps:["batt","i"], pp:"battu", note:"Conservano la doppia t tranne al singolare del presente e alla 2ª sing. dell'imperativo (je bats, bats!). Anche combattre, abattre, débattre."},
+"7.17":{g:3, ex:"mettre", end:"mettre", p:"mets mets met mettons mettez mettent", fs:"mettr", ps:["m","i"], pp:"mis", note:"Come battre al presente; si distingue al passé simple (je mis), al congiuntivo imperfetto e al participio (mis). Anche permettre, promettre, admettre, remettre."},
+"7.18":{g:3, ex:"foutre", end:"foutre", p:"fous fous fout foutons foutez foutent", fs:"foutr", ps:null, pp:"foutu", reg:1, def:1, note:"Verbo difettivo di registro volgare: non si usa al passé simple e al congiuntivo imperfetto."},
+"7.19":{g:3, ex:"suivre", end:"suivre", p:"suis suis suit suivons suivez suivent", fs:"suivr", ps:["suiv","i"], pp:"suivi", note:"Al singolare del presente e alla 2ª sing. dell'imperativo perdono la v (je suis, suis!). Attenzione: je suis = seguo / sono. Anche poursuivre."},
+"7.20":{g:3, ex:"vivre", end:"vivre", p:"vis vis vit vivons vivez vivent", fs:"vivr", ps:["véc","u"], pp:"vécu", note:"Perdono la v al singolare del presente; passé simple, congiuntivo imperfetto e participio con la radice véc- (je vécus, vécu). Anche survivre, revivre."},
+"7.21":{g:3, ex:"croire", end:"croire", p:"crois crois croit croyons croyez croient", fs:"croir", ps:["cr","u"], pp:"cru", note:"Alternano i e y (je crois, nous croyons); alla 1ª e 2ª pl. di imperfetto e congiuntivo: yi (nous croyions)."},
+"7.22":{g:3, ex:"boire", end:"boire", p:"bois bois boit buvons buvez boivent", fs:"boir", ps:["b","u"], pp:"bu", note:"Più radici (boi-, buv-, boiv-, b-)."},
+"7.23":{g:3, ex:"faire", end:"faire", p:"fais fais fait faisons faites font", fs:"fer", ps:["f","i"], pp:"fait", sub:"fasse fasses fasse fassions fassiez fassent", note:"Più radici (fai-, fais-, f-, fe-, fass-). Attenzione: vous faites, ils font. Anche refaire, défaire, satisfaire."},
+"7.24":{g:3, ex:"plaire", end:"plaire", p:"plais plais plaît plaisons plaisez plaisent", fs:"plair", ps:["pl","u"], pp:"plu", note:"Alterna due radici (plai-, plu-); circonflesso alla 3ª sing.: il plaît. Participio invariabile. Anche déplaire."},
+"7.24t":{g:3, ex:"taire", end:"taire", label:"7.24", p:"tais tais tait taisons taisez taisent", fs:"tair", ps:["t","u"], pp:"tu", note:"Come plaire, ma alla 3ª sing. niente circonflesso (il tait) e participio variabile (tu, tue). Pronominale: se taire."},
+"7.25":{g:3, ex:"traire", end:"traire", p:"trais trais trait trayons trayez traient", fs:"trair", ps:null, pp:"trait", note:"La i della radice diventa y davanti a vocale (nous trayons); yi alla 1ª e 2ª pl. di imperfetto e congiuntivo. Niente passé simple né congiuntivo imperfetto. Anche distraire, extraire."},
+"7.26":{g:3, ex:"conclure", end:"clure", p:"conclus conclus conclut concluons concluez concluent", fs:"conclur", ps:["concl","u"], pp:"conclu", note:"Alle persone pl. dell'imperfetto e alla 1ª e 2ª pl. del congiuntivo: tre vocali di seguito (nous concluions). Conclure, exclure: participio in -u; inclure, occlure: in -us (inclus)."},
+"7.27":{g:3, ex:"clore", end:"clore", p:"clos clos clôt - - closent", imp:null, fs:"clor", ps:null, pp:"clos", sub:"close closes close closions closiez closent", imper:"clos - -", ppres:"closant", def:1, note:"Verbo difettivo: si usa soprattutto al participio passato e all'infinito (une affaire close)."},
+"7.28":{g:3, ex:"sourdre", end:"sourdre", p:"sourd sourd sourd sourdent sourdent sourdent", imp:"sourd", fs:null, ps:null, pp:null, sub:null, imper:null, ppres:null, persons:[2,5], def:1, note:"Verbo difettivo (= scaturire): solo 3ª persone di presente e imperfetto e infinito."}
+};
+const OTHER_DEF = [["accroire","si usa solo all'infinito (faire accroire = far credere)"],["bienvenir","si usa solo all'infinito"],["chaloir","si usa solo nella forma « chaut » (peu me chaut = poco m'importa)"],["courre","si usa solo all'infinito (chasse à courre)"],["férir","si usa solo all'infinito (sans coup férir)"],["malfaire","si usa solo all'infinito"],["quérir","si usa solo all'infinito (aller quérir)"],["ravoir","si usa solo all'infinito"]];
+
+const PS_END = {a:["ai","as","a","âmes","âtes","èrent"], i:["is","is","it","îmes","îtes","irent"], u:["us","us","ut","ûmes","ûtes","urent"], "in":["ins","ins","int","înmes","întes","inrent"], "ï":["ïs","ïs","ït","ïmes","ïtes","ïrent"]};
+const IMP_END = ["ais","ais","ait","ions","iez","aient"], FUT_END=["ai","as","a","ons","ez","ont"], COND_END=IMP_END, SUB_END=["e","es","e","ions","iez","ent"];
+const CIRC = {a:"â",i:"î",u:"û",e:"ê",o:"ô"};
+
+const TENSES = [
+ {k:"ind_pres", m:"ind", n:"Présent", it:"Presente"},
+ {k:"ind_pc",   m:"ind", n:"Passé composé", it:"Passato prossimo", c:"ind_pres"},
+ {k:"ind_imp",  m:"ind", n:"Imparfait", it:"Imperfetto"},
+ {k:"ind_pqp",  m:"ind", n:"Plus-que-parfait", it:"Trapassato prossimo", c:"ind_imp"},
+ {k:"ind_ps",   m:"ind", n:"Passé simple", it:"Passato remoto"},
+ {k:"ind_pa",   m:"ind", n:"Passé antérieur", it:"Trapassato remoto", c:"ind_ps"},
+ {k:"ind_fut",  m:"ind", n:"Futur simple", it:"Futuro semplice"},
+ {k:"ind_fa",   m:"ind", n:"Futur antérieur", it:"Futuro anteriore", c:"ind_fut"},
+ {k:"sub_pres", m:"sub", n:"Présent", it:"Congiuntivo presente"},
+ {k:"sub_pass", m:"sub", n:"Passé", it:"Congiuntivo passato", c:"sub_pres"},
+ {k:"sub_imp",  m:"sub", n:"Imparfait", it:"Congiuntivo imperfetto"},
+ {k:"sub_pqp",  m:"sub", n:"Plus-que-parfait", it:"Congiuntivo trapassato", c:"sub_imp"},
+ {k:"cond_pres",m:"cond",n:"Présent", it:"Condizionale presente"},
+ {k:"cond_pass",m:"cond",n:"Passé", it:"Condizionale passato", c:"cond_pres"},
+ {k:"imper_pres",m:"imper",n:"Présent", it:"Imperativo presente"},
+ {k:"imper_pass",m:"imper",n:"Passé", it:"Imperativo passato", c:"imper_pres"}
+];
+const MODES = {ind:"Indicatif", sub:"Subjonctif", cond:"Conditionnel", imper:"Impératif"};
+const MODES_IT = {ind:"Indicativo", sub:"Congiuntivo", cond:"Condizionale", imper:"Imperativo"};
+
+const ETRE_VERBS = new Set("aller venir devenir revenir parvenir survenir intervenir advenir arriver partir repartir entrer rentrer sortir ressortir monter remonter descendre redescendre tomber retomber rester retourner naître renaître mourir décéder apparaître".split(" "));
+const H_ASP = new Set("haïr hurler hacher heurter hisser hausser hanter harceler hâter hasarder haleter hennir hérisser huer hocher honnir".split(" "));
+
+const PP_OVR = {"émouvoir":"ému","promouvoir":"promu","inclure":"inclus","occlure":"occlus","absoudre":"absous","dissoudre":"dissous","nuire":"nui","luire":"lui","reluire":"relui","entre-nuire":"entre-nui"};
+const sp = s => s==null?null:s.split(" ").map(x=>x==="-"?null:x);
+function fix(w){ if(!w) return w; return w.replace(/ç(?=[eéèiî])/g,"c").replace(/ge(?=[eéèiî])/g,"g"); }
+function circ(s){ for(let i=s.length-1;i>=0;i--){ const c=s[i]; if(CIRC[c]) return s.slice(0,i)+CIRC[c]+s.slice(i+1); if("ïî".includes(c)) return s; } return s; }
+
+/* sostituzione della radice: il modello è coniugato per il verbo-esempio, si sostituisce la parte iniziale */
+function makeSub(model, inf){
+  const m = M[model]; const mEnd = m.end;
+  if(mEnd.includes("?")){
+    const re = new RegExp(mEnd.replace("?", m.consRe||"([^aeiouyéèêàâîïôû]+)")+"$");
+    const rm = m.ex.match(re), rv = inf.match(re);
+    if(!rv) return null;
+    const mBase = m.ex.slice(0, rm.index), vBase = inf.slice(0, rv.index);
+    const mc = rm[1], vc = rv[1];
+    return w => { if(w==null) return null; if(!w.startsWith(mBase)) throw new Error("base "+model+" "+w); return vBase + w.slice(mBase.length).replace(mc, vc); };
+  }
+  if(!inf.endsWith(mEnd)) return null;
+  const mBase = m.ex.slice(0, m.ex.length-mEnd.length), vBase = inf.slice(0, inf.length-mEnd.length);
+  return w => { if(w==null) return null; if(!w.startsWith(mBase)) throw new Error("base "+model+" "+w); return vBase + w.slice(mBase.length); };
+}
+
+/* forme semplici del verbo (senza pronomi) */
+function simpleForms(model, inf){
+  const m = M[model]; const S = makeSub(model, inf); if(!S) return null;
+  const pres = m.p===null?null:sp(m.p).map(S);
+  const R = {};
+  R.ind_pres = pres;
+  // imperfetto: radice di "nous" al presente (o forzata)
+  let impStem = m.imp!==undefined ? (m.imp===null?null:S(m.imp)) : (pres&&pres[3]? pres[3].replace(/ons$/,"") : null);
+  R.ind_imp = impStem? IMP_END.map(e=>fix(impStem+e)) : null;
+  R.ind_fut = m.fs? FUT_END.map(e=>S(m.fs)+e) : null;
+  R.cond_pres = m.fs? COND_END.map(e=>S(m.fs)+e) : null;
+  if(m.ps){ const st=S(m.ps[0]); R.ind_ps = PS_END[m.ps[1]].map(e=>fix(st+e)); } else R.ind_ps=null;
+  // congiuntivo presente: radice di "ils" + e, es, e; nous/vous = imperfetto
+  if(m.sub!==undefined) R.sub_pres = m.sub===null?null:sp(m.sub).map(S);
+  else if(pres && pres[5] && R.ind_imp){ const st=pres[5].replace(/ent$/,""); R.sub_pres=[st+"e",st+"es",st+"e",R.ind_imp[3],R.ind_imp[4],st+"ent"]; }
+  else R.sub_pres=null;
+  // congiuntivo imperfetto: 2ª sing. del passé simple + se, ses, ^t…
+  if(m.subI) R.sub_imp = sp(m.subI).map(S);
+  else if(R.ind_ps){ const b=R.ind_ps[1].replace(/s$/,""); R.sub_imp=[b+"sse",b+"sses",circ(b)+"t",b+"ssions",b+"ssiez",b+"ssent"]; }
+  else R.sub_imp=null;
+  // imperativo
+  if(m.imper!==undefined) R.imper_pres = m.imper===null?null:sp(m.imper).map(S);
+  else if(pres){ let tu=pres[1]; if(/es$/.test(tu)||tu==="vas") tu=tu.replace(/s$/,""); R.imper_pres=[tu,pres[3],pres[4]]; }
+  else R.imper_pres=null;
+  R.ppres = m.ppres!==undefined ? (m.ppres===null?null:S(m.ppres)) : (impStem? fix(impStem+"ant") : null);
+  R.pp = PP_OVR[inf] || (m.pp? S(m.pp) : null);
+  return R;
+}
+
+/* ===== rilevamento automatico del modello ===== */
+const EXACT = {"avoir":"1","ravoir":null,"être":"2","aller":"3.22","envoyer":"3.21","renvoyer":"3.21","haïr":"4.02","ouïr":"4.17","gésir":"4.15","saillir":"4.16","faillir":"4.13","chauvir":"4.01","dire":"5","redire":"5","maudire":"5.01","bruire":"5.03","frire":"5.09","occire":"5.10","devoir":"6","redevoir":"6","pouvoir":"6.03","savoir":"6.04","vouloir":"6.02","valoir":"6.05","revaloir":"6.05","équivaloir":"6.05","prévaloir":"6.05","asseoir":"6.09","rasseoir":"6.09","surseoir":"6.10","seoir":"6.11","pleuvoir":"6.12","falloir":"6.13","choir":"6.14","déchoir":"6.15","échoir":"6.16","apparoir":"6.17","oindre":"7.05","poindre":"7.06","foutre":"7.18","clore":"7.27","éclore":"7.27","enclore":"7.27","sourdre":"7.28","taire":"7.24t","naître":"7.12","renaître":"7.12","pourvoir":"6.08","dépourvoir":"6.08","prévoir":"6.07p","dépecer":"3.09","arguer":"3.05","acquiescer":"3.08","langueyer":"3.19","grasseyer":"3.19","capeyer":"3.19","rire":"5.04","sourire":"5.04","lire":"5.08","relire":"5.08","élire":"5.08","réélire":"5.08"};
+const ELER_GRAVE = new Set("geler congeler dégeler surgeler peler modeler harceler celer ciseler démanteler écarteler marteler receler".split(" "));
+const ETER_GRAVE = new Set("acheter racheter crocheter fureter haleter corseter".split(" "));
+const SERV = /(partir|sortir|dormir|servir|mentir|sentir)$/;
+function detect(inf){
+  if(EXACT[inf]!==undefined) return EXACT[inf];
+  const R=[
+   [/(venir|tenir)$/,"4.07"],[/quérir$/,"4.06"],[/courir$/,"4.12"],[/mourir$/,"4.10"],[/cueillir$/,"4.09"],[/aillir$/,"4.08"],[/(vrir|frir)$/,"4.04"],[/fuir$/,"4.05"],[/vêtir$/,"4.11"],[/bouillir$/,"4.14"],[SERV,"4.03"],
+   [/cevoir$/,"6.06"],[/mouvoir$/,"6.01"],[/voir$/,"6.07"],
+   [/prendre$/,"7.01"],[/aindre$/,"7.02"],[/eindre$/,"7.03"],[/oindre$/,"7.04"],[/soudre$/,"7.09"],[/moudre$/,"7.07"],[/coudre$/,"7.08"],[/vaincre$/,"7.10"],[/croître$/,"7.13"],[/paître$/,"7.14"],[/aître$/,"7.11"],[/rompre$/,"7.15"],[/mettre$/,"7.17"],[/ttre$/,"7.16"],[/suivre$/,"7.19"],[/vivre$/,"7.20"],[/croire$/,"7.21"],[/boire$/,"7.22"],[/faire$/,"7.23"],[/plaire$/,"7.24"],[/traire$/,"7.25"],[/clure$/,"7.26"],
+   [/(andre|endre|ondre|erdre|ordre)$/,"7.00"],
+   [/(suffire|confire)$/,"5.07"],[/dire$/,"5.02"],[/uire$/,"5.05"],[/crire$/,"5.06"],
+   [/[ou]yer$/,"3.20"],[/ayer$/,"3.18"],[/eyer$/,"3.19"],[/éger$/,"3.10"],[/écer$/,"3.11"],[/scer$/,"3.08"],[/cer$/,"3.07"],[/ger$/,"3.06"],[/éguer$/,"3.04"],[/équer$/,"3.04"],[/éer$/,"3.01"],[/ier$/,"3.02"],[/uer$/,"3.03"],
+   [/eler$/,v=>ELER_GRAVE.has(v)?"3.13":"3.12"],[/eter$/,v=>ETER_GRAVE.has(v)?"3.15":"3.14"],
+   [/e(m|n|s|v|vr)er$/,"3.16"],[/é[^aeiouyéèêàâîïôû]+er$/,"3.17"],[/er$/,"3"],[/ir$/,"4"]
+  ];
+  for(const [re,mod] of R){ if(re.test(inf)) return typeof mod==="function"?mod(inf):mod; }
+  return null;
+}
+function groupOf(model, inf){ const m=M[model]; if(!m) return 0; if(m.g==="aux") return 0; if(inf==="aller") return 3; return m.g; }
+
+/* ===== coniugazione completa con pronomi ===== */
+const SUBJ = ["je","tu","il/elle","nous","vous","ils/elles"], REFL=["me","te","se","nous","vous","se"];
+function startsVowel(w, hasp){ if(!w) return false; if(/^h/.test(w)) return !hasp; return /^[aeiouyéèêëàâîïôûœ]/.test(w); }
+function parseInf(raw){
+  let s = raw.trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g," ");
+  let pron=false;
+  if(s.startsWith("se ")){ pron=true; s=s.slice(3); } else if(s.startsWith("s'")){ pron=true; s=s.slice(2); }
+  return {inf:s, pron};
+}
+function conjugate(v){ // v = {inf, pron, model, aux?}
+  const F = simpleForms(v.model, v.inf); if(!F) return null;
+  const m = M[v.model];
+  const hasp = !!m.hAsp || H_ASP.has(v.inf);
+  const etre = v.pron || v.aux==="être" || (!v.aux && ETRE_VERBS.has(v.inf));
+  const persons = m.persons || [0,1,2,3,4,5];
+  const AUX = etre? simpleForms("2","être") : simpleForms("1","avoir");
+  const ppAg = (p)=> !F.pp?null : (etre && F.pp!=="été" ? F.pp + (p<3||p===undefined?"(e)":"(e)s") : F.pp);
+  const out = {};
+  const subjPron = (p, next)=>{ if(m.imps) return "il"; if(p===0) return startsVowel(next,hasp)?"j'":"je"; return SUBJ[p]; };
+  const reflOf = (p,next)=>{ const r=REFL[p]; return (p===0||p===1||p===2||p===5)&&startsVowel(next,hasp)? r[0]+"'" : r+" "; };
+  for(const T of TENSES){
+    let arr;
+    if(T.c){ const auxA = AUX[T.c]; const base=F[T.c];
+      if(!auxA || !F.pp) { arr=null; }
+      else arr = auxA.map((a,i)=> a? a+" "+ppAg(T.m==="imper"? [1,3,4][i] : i) : null);
+      if(arr && T.m==="imper" && v.pron) arr=null;
+      if(arr && T.m==="imper" && !F.imper_pres) arr=null;
+    } else arr = F[T.k] ? F[T.k].slice() : null;
+    if(!arr){ out[T.k]=null; continue; }
+    const rows=[];
+    if(T.m==="imper"){
+      const ps=[1,3,4], rp=["toi","nous","vous"];
+      arr.forEach((f,i)=>{ if(!f || (m.persons && !m.persons.includes(ps[i]))) { rows.push(null); return; }
+        let form = f; if(v.pron && !T.c) form = f+"-"+rp[i];
+        rows.push({p:ps[i], subj:"", form}); });
+    } else {
+      arr.forEach((f,i)=>{
+        if(!f || !persons.includes(i)) { rows.push(null); return; }
+        let form = f; if(v.pron) form = reflOf(i,f)+f;
+        let sj = subjPron(i, form);
+        let que = "";
+        if(T.m==="sub"){ que = (/^(il|ils)/.test(sj)? "qu'" : "que "); }
+        rows.push({p:i, subj:sj, que, form});
+      });
+    }
+    out[T.k]=rows;
+  }
+  out.nominal = {
+    inf: (v.pron? (startsVowel(v.inf,hasp)?"s'":"se ") : "")+v.inf,
+    infPass: F.pp? (v.pron?"s'être ":(etre?"être ":"avoir "))+ppAg(0) : null,
+    ppres: F.ppres? (v.pron? (startsVowel(F.ppres,hasp)?"s'":"se "):"")+F.ppres : null,
+    pp: F.pp, ppComp: F.pp && F.ppres!==undefined ? (v.pron?"s'étant ":(etre?"étant ":"ayant "))+ppAg(0) : null,
+    ger: F.ppres? "en "+(v.pron? (startsVowel(F.ppres,hasp)?"s'":"se "):"")+F.ppres : null,
+    gerPass: F.pp? "en "+(v.pron?"s'étant ":(etre?"étant ":"ayant "))+ppAg(0) : null
+  };
+  out.etre = etre;
+  return out;
+}
+const BASE_VERBS = `être|essere
+avoir|avere
+aller|andare
+faire|fare
+dire|dire
+pouvoir|potere
+vouloir|volere
+devoir|dovere
+savoir|sapere (conoscere un fatto)
+venir|venire
+voir|vedere
+prendre|prendere
+mettre|mettere
+parler|parlare
+aimer|amare, piacere
+manger|mangiare
+habiter|abitare
+travailler|lavorare
+jouer|giocare, suonare
+regarder|guardare
+écouter|ascoltare
+chanter|cantare
+danser|ballare
+donner|dare
+trouver|trovare
+penser|pensare
+demander|chiedere
+arriver|arrivare
+entrer|entrare
+rentrer|rientrare
+rester|restare
+tomber|cadere
+monter|salire
+retourner|ritornare
+passer|passare
+porter|portare, indossare
+chercher|cercare
+montrer|mostrare
+oublier|dimenticare
+étudier|studiare
+crier|gridare
+remercier|ringraziare
+continuer|continuare
+tuer|uccidere
+saluer|salutare
+créer|creare
+commencer|cominciare
+lancer|lanciare
+placer|collocare, mettere
+avancer|avanzare
+annoncer|annunciare
+nager|nuotare
+changer|cambiare
+voyager|viaggiare
+ranger|riordinare
+partager|condividere
+bouger|muoversi
+protéger|proteggere
+appeler|chiamare
+rappeler|richiamare, ricordare
+épeler|compitare
+geler|gelare
+jeter|gettare
+acheter|comprare
+lever|alzare
+mener|condurre, portare
+amener|portare (qualcuno)
+emmener|portare via
+promener|portare a spasso
+peser|pesare
+préférer|preferire
+espérer|sperare
+répéter|ripetere
+compléter|completare
+célébrer|celebrare
+sécher|asciugare
+payer|pagare
+essayer|provare
+envoyer|inviare, spedire
+nettoyer|pulire
+employer|impiegare, usare
+tutoyer|dare del tu
+vouvoyer|dare del lei
+essuyer|asciugare (con un panno)
+ennuyer|annoiare
+appuyer|premere, appoggiare
+fermer|chiudere
+ouvrir|aprire
+offrir|offrire, regalare
+souffrir|soffrire
+découvrir|scoprire
+couvrir|coprire
+finir|finire
+choisir|scegliere
+réussir|riuscire, superare
+grandir|crescere
+grossir|ingrassare
+maigrir|dimagrire
+rougir|arrossire
+remplir|riempire
+réfléchir|riflettere
+obéir|obbedire
+punir|punire
+bâtir|costruire
+agir|agire
+haïr|odiare
+partir|partire
+sortir|uscire
+dormir|dormire
+servir|servire
+sentir|sentire (odore, sensazione)
+mentir|mentire
+courir|correre
+mourir|morire
+tenir|tenere
+obtenir|ottenere
+devenir|diventare
+revenir|ritornare
+appartenir|appartenere
+acquérir|acquisire
+conquérir|conquistare
+cueillir|cogliere
+accueillir|accogliere
+fuir|fuggire
+bouillir|bollire
+recevoir|ricevere
+apercevoir|scorgere
+décevoir|deludere
+pleuvoir|piovere
+falloir|bisognare
+valoir|valere
+s'asseoir|sedersi
+prévoir|prevedere
+revoir|rivedere
+émouvoir|commuovere
+attendre|aspettare
+entendre|sentire (udire)
+répondre|rispondere
+descendre|scendere
+vendre|vendere
+perdre|perdere
+rendre|restituire, rendere
+défendre|difendere
+mordre|mordere
+apprendre|imparare
+comprendre|capire
+surprendre|sorprendere
+craindre|temere
+plaindre|compiangere
+peindre|dipingere
+éteindre|spegnere
+atteindre|raggiungere
+joindre|unire, contattare
+rejoindre|raggiungere (qualcuno)
+battre|battere
+combattre|combattere
+permettre|permettere
+promettre|promettere
+admettre|ammettere
+connaître|conoscere
+reconnaître|riconoscere
+paraître|sembrare
+disparaître|scomparire
+apparaître|apparire
+naître|nascere
+vivre|vivere
+suivre|seguire
+poursuivre|inseguire, proseguire
+croire|credere
+boire|bere
+plaire|piacere
+lire|leggere
+écrire|scrivere
+décrire|descrivere
+inscrire|iscrivere
+conduire|guidare
+construire|costruire
+traduire|tradurre
+produire|produrre
+détruire|distruggere
+cuire|cuocere
+rire|ridere
+sourire|sorridere
+interdire|vietare
+suffire|bastare
+résoudre|risolvere
+vaincre|vincere, sconfiggere
+convaincre|convincere
+rompre|rompere
+interrompre|interrompere
+coudre|cucire
+conclure|concludere
+inclure|includere
+distraire|distrarre
+extraire|estrarre
+se lever|alzarsi
+se coucher|coricarsi
+se réveiller|svegliarsi
+se laver|lavarsi
+s'habiller|vestirsi
+s'appeler|chiamarsi
+se promener|passeggiare
+se dépêcher|sbrigarsi
+s'amuser|divertirsi
+se reposer|riposarsi
+se brosser|spazzolarsi
+se souvenir|ricordarsi
+se taire|tacere
+s'ennuyer|annoiarsi`;
+/* ===================== STATO ===================== */
+const KEY="conjugueur-fr-v1";
+const BASE_TENSES=["ind_pres","ind_pc","ind_imp","ind_fut"];
+let S = {custom:[], lists:[{id:"l1", name:"La mia lista", verbs:["être","avoir","aller","faire","parler","finir","prendre","venir"]}], active:"l1", tenses:BASE_TENSES.slice(), current:"être", acc:false, onlyStudy:false};
+try{ const raw=localStorage.getItem(KEY); if(raw){ const d=JSON.parse(raw); S=Object.assign(S,d); } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GNAME={0:"Ausiliare",1:"1° gruppo",2:"2° gruppo",3:"3° gruppo"};
+const mLabel=k=> (M[k]&&M[k].label)||k;
+
+/* ===================== VERBI ===================== */
+let VERBS=[]; const VMAP=new Map(); const CONJ=new Map();
+function mkVerb(raw,it,model,aux,custom){
+  const {inf,pron}=parseInf(raw);
+  const md = model && M[model] ? model : detect(inf);
+  if(!md) return null;
+  if(!simpleForms(md,inf)) return null;
+  const key=(pron?(/^[aeiouyéèêàâîïôûh]/.test(inf)&&!H_ASP.has(inf)?"s'":"se "):"")+inf;
+  return {key, inf, pron, model:md, it:it||"", aux:aux||"", custom:!!custom, g:groupOf(md,inf)};
+}
+function rebuild(){
+  VERBS=[]; VMAP.clear(); CONJ.clear();
+  BASE_VERBS.split("\n").forEach(l=>{ const [r,it]=l.split("|"); const v=mkVerb(r,it); if(v&&!VMAP.has(v.key)){VERBS.push(v);VMAP.set(v.key,v);} });
+  S.custom.forEach(c=>{ const v=mkVerb(c.raw,c.it,c.model,c.aux,true); if(v){ if(VMAP.has(v.key)){ const i=VERBS.indexOf(VMAP.get(v.key)); VERBS[i]=v; } else VERBS.push(v); VMAP.set(v.key,v);} });
+  VERBS.sort((a,b)=>a.inf.localeCompare(b.inf,"fr"));
+}
+function conjOf(v){ if(!CONJ.has(v.key)) CONJ.set(v.key, conjugate({inf:v.inf,pron:v.pron,model:v.model,aux:v.aux})); return CONJ.get(v.key); }
+const activeList=()=>S.lists.find(l=>l.id===S.active)||S.lists[0];
+function verbsOfList(id){ if(id==="all") return VERBS; const l=S.lists.find(x=>x.id===id); if(!l) return []; return l.verbs.map(k=>VMAP.get(k)).filter(Boolean); }
+
+/* ===================== RESA DELLE FORME ===================== */
+function stemOf(v){ const i=v.inf; if(v.model==="2"||v.model==="1") return ""; if(/oir$/.test(i)) return i.slice(0,-3); if(/(er|ir|re|ïr)$/.test(i)) return i.slice(0,-2); return i; }
+function markForm(v, form, compound){
+  // separa ausiliare/pronomi dalla parte verbale ed evidenzia la desinenza
+  const parts=form.split(" "); let last=parts.pop(); let pre=parts.join(" ");
+  let hy=""; const hm=last.match(/^(.*?)(-(toi|nous|vous))$/); if(hm){ last=hm[1]; hy=hm[2]; }
+  let ap=""; const am=last.match(/^([mts]')(.*)$/); if(am){ ap=am[1]; last=am[2]; }
+  let suf=""; const sm=last.match(/^(.*?)(\(e\)s?)$/); if(sm){ last=sm[1]; suf=sm[2]; }
+  const st=stemOf(v); let n=0; while(n<st.length && n<last.length && st[n]===last[n]) n++;
+  if(!st) n=0;
+  const body = esc(last.slice(0,n))+'<span class="end">'+esc(last.slice(n))+'</span>';
+  return (pre? '<span class="'+(compound?"aux":"")+'">'+esc(pre)+'</span> ':'')+esc(ap)+body+(suf?'<span class="muted">'+esc(suf)+'</span>':'')+esc(hy);
+}
+function rowText(r,T){ if(T.m==="imper") return r.form; return (r.que||"")+r.subj+(r.subj.endsWith("'")?"":" ")+r.form; }
+function speak(text){ try{ const u=new SpeechSynthesisUtterance(text); u.lang="fr-FR"; u.rate=.9; const vs=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)); if(vs.length) u.voice=vs[0]; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+const SPK='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+
+/* ===================== PANORAMICA ===================== */
+let ovG="all";
+function fillSources(){
+  const opts='<option value="all">Tutti i verbi ('+VERBS.length+')</option>'+S.lists.map(l=>'<option value="'+l.id+'">Lista: '+esc(l.name)+' ('+verbsOfList(l.id).length+')</option>').join("");
+  ["#ovSource","#trList"].forEach(s=>{ const el=$(s), cur=el.value; el.innerHTML=opts; el.value= cur && [...el.options].some(o=>o.value===cur)? cur : (s==="#trList"? S.active : "all"); });
+  $("#impList").innerHTML='<option value="">nessuna (solo raccolta)</option>'+S.lists.map(l=>'<option value="'+l.id+'">'+esc(l.name)+'</option>').join("");
+  $("#impList").value=S.active;
+  $("#listSel").innerHTML=S.lists.map(l=>'<option value="'+l.id+'">'+esc(l.name)+' ('+verbsOfList(l.id).length+')</option>').join("");
+  $("#listSel").value=S.active;
+}
+function renderOvList(){
+  const q=$("#ovSearch").value.trim().toLowerCase();
+  const src=verbsOfList($("#ovSource").value||"all");
+  const list=src.filter(v=>(ovG==="all"||String(v.g)===ovG) && (!q || v.key.includes(q) || v.it.toLowerCase().includes(q)));
+  $("#ovList").innerHTML=list.map(v=>'<button data-k="'+esc(v.key)+'" aria-current="'+(v.key===S.current)+'"><span class="dot g'+v.g+'"></span>'+esc(v.key)+'<span class="tr">'+esc(v.it)+'</span></button>').join("") || '<p class="small muted" style="padding:8px">Nessun verbo trovato.</p>';
+  $("#ovCount").textContent=list.length+" verbi";
+}
+function tenseCard(v,c,T,study){
+  const rows=c[T.k];
+  let inner;
+  if(!rows || !rows.some(Boolean)) inner='<p class="none">Forma non in uso</p>';
+  else inner='<table>'+rows.map(r=>{ if(!r) return ''; const p= T.m==="imper"? ["","(tu)","","(nous)","(vous)"][r.p] : (r.que||"")+r.subj;
+      return '<tr><td class="p">'+esc(p)+'</td><td>'+markForm(v,r.form,!!T.c)+'</td></tr>'; }).join("")+'</table>';
+  const say= rows? rows.filter(Boolean).map(r=>rowText(r,T)).join(", ") : "";
+  return '<div class="tcard'+(study?' study':'')+'"><div class="th"><div><b>'+T.n+'</b><small>'+T.it+'</small></div>'+(say?'<button class="iconbtn sp" data-say="'+esc(say)+'" aria-label="Ascolta '+T.n+'">'+SPK+'</button>':'')+'</div>'+inner+'</div>';
+}
+function renderOv(){
+  const v=VMAP.get(S.current)||VMAP.get("être"); S.current=v.key;
+  const c=conjOf(v), m=M[v.model], N=c.nominal;
+  const uses=VERBS.filter(x=>x.model===v.model && x.key!==v.key).slice(0,10).map(x=>x.key);
+  let h='<div class="card"><div class="vhead"><div style="flex:1;min-width:0"><h2>'+esc(N.inf)+'</h2><div class="it">'+esc(v.it||"—")+'</div>'+
+   '<div class="badges"><span class="chip g'+v.g+'">'+GNAME[v.g]+'</span><button class="chip g0" style="border:0;cursor:pointer" data-model="'+v.model+'">Modello '+mLabel(v.model)+' · '+esc(m.ex)+'</button><span class="chip" style="background:var(--soft)">ausiliare '+(c.etre?"être":"avoir")+'</span>'+(v.pron?'<span class="chip" style="background:var(--soft)">pronominale</span>':'')+(m.def?'<span class="chip" style="background:var(--warnbg);color:var(--warn)">difettivo</span>':'')+(v.custom?'<span class="chip" style="background:var(--soft)">aggiunto da te</span>':'')+'</div></div>'+
+   '<button class="iconbtn" data-say="'+esc(N.inf)+'" aria-label="Ascolta l\'infinito">'+SPK+'</button></div>'+
+   '<div class="note"><b>Modello '+mLabel(v.model)+'.</b> '+esc(m.note)+(m.alt?'<br><span class="muted">'+esc(m.alt)+'</span>':'')+(uses.length?'<br><span class="small muted">Stesso modello: '+esc(uses.join(", "))+'</span>':'')+'</div>'+
+   '<div class="nominal">'+[["Infinito presente",N.inf],["Infinito passato",N.infPass],["Participio presente",N.ppres],["Participio passato",N.pp],["Participio composto",N.ppComp],["Gerundio",N.ger&&(N.ger+(N.gerPass?" · "+N.gerPass:""))]].map(([a,b])=>'<div><div class="lbl">'+a+'</div><div class="v">'+esc(b||"—")+'</div></div>').join("")+'</div>'+
+   '<div class="legend"><span><span class="end">rosso</span> = desinenza o parte che cambia</span><span><span class="aux">grigio</span> = ausiliare</span><span>(e) (e)s = accordo con il soggetto</span>'+
+   '<label class="tog" style="margin-left:auto"><input type="checkbox" id="onlyStudy"'+(S.onlyStudy?" checked":"")+'> mostra solo i tempi da studiare</label></div></div>';
+  for(const mode of ["ind","sub","cond","imper"]){
+    const Ts=TENSES.filter(T=>T.m===mode && (!S.onlyStudy || S.tenses.includes(T.k)));
+    if(!Ts.length) continue;
+    h+='<div class="modehead"><h3>'+MODES[mode]+'</h3><span class="muted">'+MODES_IT[mode]+'</span></div><div class="tgrid">'+Ts.map(T=>tenseCard(v,c,T,S.tenses.includes(T.k))).join("")+'</div>';
+  }
+  h+='<p class="small muted" style="margin-top:14px">I riquadri con il bordo blu sono i tempi che hai scelto da studiare (si scelgono in Allenamento).</p>';
+  $("#ovMain").innerHTML=h;
+}
+function openVerb(key){ S.current=key; save(); renderOvList(); renderOv(); showView("panoramica"); window.scrollTo({top:0}); }
+
+/* ===================== REGOLE ===================== */
+function renderRules(){
+  const ortho=["3.01","3.02","3.03","3.04","3.05","3.06","3.07","3.08","3.09","3.10","3.11","3.12","3.13","3.14","3.15","3.16","3.17","3.18","3.19","3.20","3.21","3.22"];
+  $("#ortho").innerHTML=ortho.map(k=>{ const m=M[k]; const v=mkVerb(m.ex); const c=conjOf(v); const p=c.ind_pres;
+    const ex=[0,3,5].map(i=>p[i]?rowText(p[i],TENSES[0]):"").filter(Boolean).join(" · ");
+    return '<button class="rule" style="text-align:left;cursor:pointer" data-model="'+k+'"><h4>'+k+' · '+esc(m.ex)+'</h4><p class="small" style="margin:0">'+esc(m.note)+'</p><p class="ex">'+markEx(v,ex)+'</p></button>'; }).join("");
+  const defs=Object.keys(M).filter(k=>M[k].def||M[k].imps);
+  $("#defs").innerHTML=defs.map(k=>'<button class="rule" style="text-align:left;cursor:pointer" data-model="'+k+'"><h4>'+mLabel(k)+' · '+esc(M[k].ex)+'</h4><p class="small" style="margin:0">'+esc(M[k].note)+'</p></button>').join("")+
+   '<div class="rule"><h4>Altri verbi difettivi</h4><div class="tbl"><table>'+OTHER_DEF.map(([a,b])=>'<tr><td><b>'+a+'</b></td><td class="small">'+b+'</td></tr>').join("")+'</table></div></div>';
+}
+function markEx(v,s){ return esc(s); }
+
+/* ===================== MODELLI ===================== */
+const MGROUPS=[["Ausiliari",k=>k==="1"||k==="2"],["1ª coniugazione · verbi in -er",k=>/^3/.test(k)],["2ª coniugazione · verbi in -ir",k=>/^4/.test(k)],["Verbi in -ire (dire, écrire, lire…)",k=>/^5/.test(k)],["3ª coniugazione · verbi in -oir",k=>/^6/.test(k)],["4ª coniugazione · verbi in -re",k=>/^7/.test(k)]];
+function renderModels(){
+  const q=$("#mSearch").value.trim().toLowerCase();
+  let h="";
+  for(const [title,f] of MGROUPS){
+    const ks=Object.keys(M).filter(f).filter(k=>{ if(!q) return true; const uses=VERBS.filter(v=>v.model===k).map(v=>v.key).join(" "); return (k+" "+M[k].ex+" "+M[k].note+" "+uses).toLowerCase().includes(q); });
+    if(!ks.length) continue;
+    h+='<h2 class="sec">'+title+'</h2><div class="mgrid">'+ks.map(k=>{ const m=M[k]; const g=k==="1"||k==="2"?0:(k==="3.22"?3:m.g);
+      const uses=VERBS.filter(v=>v.model===k && v.inf!==m.ex).map(v=>v.key);
+      return '<div class="mcard"><div class="row" style="justify-content:space-between"><span class="mn">Modello '+mLabel(k)+'</span><span class="chip g'+g+'">'+GNAME[g]+'</span></div><div class="mv">'+esc(m.ex)+'</div><p>'+esc(m.note)+'</p>'+(m.alt?'<p class="small muted">'+esc(m.alt)+'</p>':'')+(uses.length?'<div class="uses">Nella raccolta: '+esc(uses.slice(0,12).join(", "))+(uses.length>12?" …":"")+'</div>':'')+'<div class="row"><button class="btn sm" data-model="'+k+'">Vedi la coniugazione</button></div></div>'; }).join("")+'</div>';
+  }
+  h+='<h2 class="sec">Altri verbi difettivi</h2><div class="tbl card"><table>'+OTHER_DEF.map(([a,b])=>'<tr><td><b>'+a+'</b></td><td>'+b+'</td></tr>').join("")+'</table></div>';
+  $("#mBody").innerHTML=h||'<div class="empty">Nessun modello corrisponde alla ricerca.</div>';
+}
+function openModel(k){ const m=M[k]; let v=VERBS.find(x=>x.inf===m.ex && !x.pron); if(!v){ v=mkVerb(m.ex,"",k); VERBS.push(v); VMAP.set(v.key,v); VERBS.sort((a,b)=>a.inf.localeCompare(b.inf,"fr")); } openVerb(v.key); }
+
+/* ===================== I MIEI VERBI ===================== */
+function fillModelSelect(){
+  $("#addModel").innerHTML='<option value="">automatico</option>'+Object.keys(M).map(k=>'<option value="'+k+'">'+mLabel(k)+' · '+esc(M[k].ex)+'</option>').join("");
+}
+function addPreview(){
+  const raw=$("#addInf").value; const el=$("#addPrev");
+  if(!raw.trim()){ el.innerHTML='<span class="muted">Scrivi un infinito: vedrai subito il modello riconosciuto e il presente.</span>'; return; }
+  const v=mkVerb(raw,"",$("#addModel").value,$("#addAux").value);
+  if(!v){ el.innerHTML='<span style="color:var(--bad)">Non riconosco questo verbo. Controlla l\'infinito o scegli il modello a mano.</span>'; return; }
+  const c=conjugate({inf:v.inf,pron:v.pron,model:v.model,aux:v.aux});
+  const p=c.ind_pres? c.ind_pres.filter(Boolean).map(r=>rowText(r,TENSES[0])).join(", "):"—";
+  const pc=c.ind_pc? rowText(c.ind_pc.find(Boolean),TENSES[1]):"";
+  el.innerHTML='<span class="chip g'+v.g+'">'+GNAME[v.g]+'</span> <b>Modello '+mLabel(v.model)+'</b> ('+esc(M[v.model].ex)+')'+(VMAP.has(v.key)&&!VMAP.get(v.key).custom?' · <span class="muted">già nella raccolta</span>':'')+'<br>'+esc(p)+(pc?'<br><span class="muted">'+esc(pc)+'</span>':'');
+}
+function addCustom(raw,it,model,aux){
+  const v=mkVerb(raw,it,model,aux,true); if(!v) return null;
+  S.custom=S.custom.filter(c=>{ const x=mkVerb(c.raw); return !x||x.key!==v.key; });
+  S.custom.push({raw:v.key,it:it||(VMAP.get(v.key)||{}).it||"",model:model||"",aux:aux||""});
+  return v;
+}
+function toList(listId,key){ const l=S.lists.find(x=>x.id===listId); if(l && !l.verbs.includes(key)) l.verbs.push(key); }
+function refreshAll(){ rebuild(); fillSources(); renderOvList(); renderOv(); renderVT(); renderModels(); renderTrainInfo(); save(); }
+let vtDel=null;
+function renderVT(){
+  const q=$("#vtSearch").value.trim().toLowerCase(), g=$("#vtGroup").value, only=$("#vtOnly").checked, L=activeList();
+  const list=VERBS.filter(v=>(g==="all"||String(v.g)===g)&&(!q||v.key.includes(q)||v.it.toLowerCase().includes(q))&&(!only||L.verbs.includes(v.key)));
+  $("#vtCount").textContent="· "+list.length+" mostrati · "+L.verbs.length+" in « "+L.name+" »";
+  $("#vtBody").innerHTML=list.map(v=>{ const inL=L.verbs.includes(v.key);
+    return '<tr class="'+(inL?"in":"")+'"><td><input type="checkbox" data-tg="'+esc(v.key)+'"'+(inL?" checked":"")+' aria-label="'+esc(v.key)+' nella lista"></td><td><button class="btn ghost sm" data-open="'+esc(v.key)+'" style="padding:2px 4px"><b>'+esc(v.key)+'</b></button></td><td>'+esc(v.it)+'</td><td><span class="chip g'+v.g+'">'+GNAME[v.g]+'</span></td><td class="small">'+mLabel(v.model)+' · '+esc(M[v.model].ex)+'</td><td>'+(v.custom?(vtDel===v.key?'<span class="confirm">Eliminare? <button class="btn sm danger" data-delyes="'+esc(v.key)+'">Sì</button><button class="btn sm" data-delno="1">No</button></span>':'<button class="btn sm ghost danger" data-del="'+esc(v.key)+'">Elimina</button>'):'')+'</td></tr>'; }).join("");
+}
+function parseImport(text){
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l && !/^#/.test(l));
+  const ok=[],bad=[];
+  for(const l of lines){
+    const parts=l.split(/\s*[;\t|]\s*|\s*,\s*(?=[^,]*$)/);
+    let raw=parts[0]||"", it=parts[1]||"", model=(parts[2]||"").trim();
+    raw=raw.replace(/^\d+[\.\)]\s*/,"").replace(/["“”]/g,"").trim();
+    if(model && !M[model]) model="";
+    if(!raw) continue;
+    const v=addCustom(raw,it.trim(),model,"");
+    if(v) ok.push(v.key); else bad.push(raw);
+  }
+  return {ok,bad};
+}
+
+/* ===================== ALLENAMENTO ===================== */
+let EX="table", cur=null, score={ok:0,tot:0,streak:0}, review=[];
+function renderTenseBoxes(){
+  $("#tenseBoxes").innerHTML=["ind","sub","cond","imper"].map(mode=>'<fieldset><legend>'+MODES[mode]+' <span class="muted small">'+MODES_IT[mode]+'</span></legend>'+TENSES.filter(T=>T.m===mode).map(T=>'<label><input type="checkbox" data-t="'+T.k+'"'+(S.tenses.includes(T.k)?" checked":"")+'> '+T.n+' <small>'+T.it+'</small></label>').join("")+'</fieldset>').join("");
+}
+function pool(){
+  const vs=verbsOfList($("#trList").value||S.active);
+  const items=[];
+  for(const v of vs){ const c=conjOf(v); for(const k of S.tenses){ const rows=c[k]; if(!rows) continue; const T=TENSES.find(t=>t.k===k); rows.forEach((r,i)=>{ if(r) items.push({v,T,r,i}); }); } }
+  return {vs,items};
+}
+function renderTrainInfo(){
+  const {vs,items}=pool();
+  $("#trInfo").textContent=vs.length+" verbi · "+S.tenses.length+" tempi · "+items.length+" forme da allenare";
+}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const strip=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+const norm=s=>s.toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g," ").replace(/\s*'\s*/g,"'").replace(/\s*-\s*/g,"-").trim();
+function variants(t){ let out=[t]; if(t.includes("(e)s")) out=out.flatMap(x=>[x.replace("(e)s","s"),x.replace("(e)s","es")]); if(out.some(x=>x.includes("(e)"))) out=out.flatMap(x=>[x.replace("(e)",""),x.replace("(e)","e")]); return out.map(norm); }
+function check(ans, target){
+  const a=norm(ans); if(!a) return "empty";
+  const vs=variants(target);
+  if(vs.includes(a)) return "ok";
+  if(vs.map(strip).includes(strip(a))) return S.acc? "ok" : "near";
+  return "bad";
+}
+function bump(res, item, given){
+  score.tot++; if(res==="ok"){ score.ok++; score.streak++; } else { score.streak=0; review.unshift({v:item.v.key,t:item.T.n+" ("+MODES_IT[item.T.m]+")",p:item.p,a:item.ans,g:given}); review=review.slice(0,40); }
+  $("#scOk").textContent=score.ok; $("#scTot").textContent=score.tot; $("#scStreak").textContent=score.streak;
+  $("#scBar").style.width=(score.tot?Math.round(score.ok/score.tot*100):0)+"%";
+  $("#reviewBox").hidden=!review.length;
+  $("#reviewList").innerHTML=review.map(r=>'<li><b>'+esc(r.v)+'</b> · '+esc(r.t)+' · '+esc(r.p)+' → <span class="end">'+esc(r.a)+'</span>'+(r.g?' <span class="muted">(hai scritto: '+esc(r.g)+')</span>':'')+'</li>').join("");
+}
+const ACC="é è ê ë à â ç î ï ô û ù œ".split(" ");
+function accentBar(){ return '<div class="accents" aria-label="Lettere accentate">'+ACC.map(a=>'<button type="button" data-acc="'+a+'">'+a+'</button>').join("")+'</div>'; }
+let lastInput=null;
+function emptyMsg(){ return '<div class="empty">Non ci sono forme da allenare. Scegli almeno un tempo a sinistra e controlla che la lista contenga dei verbi (scheda <b>I miei verbi</b>).</div>'; }
+function personLabel(r,T){ if(T.m==="imper") return ["","tu","","nous","vous"][r.p]; return (r.que||"")+r.subj; }
+function promptHead(v,T){ return '<div class="prompt"><div class="vb">'+esc(conjOf(v).nominal.inf)+' <span class="muted small" style="font-family:var(--f-body)">'+esc(v.it)+'</span></div><span class="chip g1 tn">'+MODES[T.m]+' · '+T.n+'</span> <span class="small muted">'+MODES_IT[T.m]+' — '+T.it+'</span></div>'; }
+function newEx(){
+  const {items}=pool(); const A=$("#exArea");
+  if(!items.length){ A.innerHTML=emptyMsg(); return; }
+  if(EX==="table"){
+    const it=rnd(items); const rows=conjOf(it.v)[it.T.k]; cur={v:it.v,T:it.T,rows};
+    A.innerHTML=promptHead(it.v,it.T)+'<p class="small muted">Scrivi la forma dopo il pronome soggetto'+(it.v.pron?' (con il pronome riflessivo)':'')+(it.T.c?' (ausiliare + participio)':'')+'.</p><form id="exForm" autocomplete="off">'+rows.map((r,i)=>r?'<div class="exrow"><span class="p">'+esc(it.T.m==="imper"?personLabel(r,it.T):(r.que||"")+r.subj.replace(/^j'$/,"je/j'"))+'</span><input type="text" id="ex'+i+'" data-i="'+i+'" autocapitalize="off" spellcheck="false" aria-label="'+esc(personLabel(r,it.T))+'"><span class="fb" id="fb'+i+'"></span></div>':'').join("")+accentBar()+'<div class="row"><button class="btn primary" type="submit">Controlla</button><button class="btn" type="button" id="exShow">Mostra soluzione</button><button class="btn" type="button" id="exNext">Nuovo esercizio</button></div></form>';
+    $("#exForm").onsubmit=e=>{ e.preventDefault(); let all=true; cur.rows.forEach((r,i)=>{ if(!r) return; const inp=$("#ex"+i); const res=check(inp.value,r.form); if(res==="empty"){ all=false; return; } inp.className=res==="empty"?"bad":res; $("#fb"+i).className="fb "+(res==="empty"?"bad":res); $("#fb"+i).textContent= res==="ok"?"✓":res==="near"?"accenti! → "+r.form:"→ "+r.form; if(res!=="ok") all=false;
+        if(!inp.dataset.done){ inp.dataset.done=1; bump(res==="ok"?"ok":"bad",{v:cur.v,T:cur.T,p:personLabel(r,cur.T),ans:r.form},inp.value); } }); };
+    $("#exShow").onclick=()=>cur.rows.forEach((r,i)=>{ if(r){ $("#fb"+i).className="fb"; $("#fb"+i).textContent=r.form; } });
+    $("#exNext").onclick=newEx; const f=A.querySelector("input[type=text]"); if(f) f.focus({preventScroll:true});
+  }
+  else if(EX==="single"){
+    const it=rnd(items); cur=it;
+    A.innerHTML=promptHead(it.v,it.T)+'<form id="exForm" autocomplete="off"><div class="exrow"><span class="p">'+esc(personLabel(it.r,it.T))+'</span><input type="text" id="ex0" autocapitalize="off" spellcheck="false" aria-label="La tua risposta"><span></span></div><div class="fb" id="fb0"></div>'+accentBar()+'<div class="row"><button class="btn primary" type="submit">Controlla</button><button class="btn" type="button" id="exNext">Salta</button></div></form>';
+    let done=false;
+    $("#exForm").onsubmit=e=>{ e.preventDefault(); if(done){ newEx(); return; } const inp=$("#ex0"); const res=check(inp.value,it.r.form); if(res==="empty") return;
+      done=true; inp.className=res; $("#fb0").className="fb "+res; $("#fb0").innerHTML= (res==="ok"?"Giusto! ":res==="near"?"Quasi: attenzione agli accenti. ":"Non è corretto. ")+'Forma giusta: <b>'+esc(rowText(it.r,it.T))+'</b>. Premi Invio per continuare.';
+      bump(res,{v:it.v,T:it.T,p:personLabel(it.r,it.T),ans:it.r.form},inp.value); };
+    $("#exNext").onclick=newEx; $("#ex0").focus({preventScroll:true});
+  }
+  else if(EX==="mc"){
+    const it=rnd(items); cur=it; const c=conjOf(it.v);
+    const others=new Set();
+    (c[it.T.k]||[]).forEach(r=>{ if(r && r.form!==it.r.form) others.add(r.form); });
+    S.tenses.concat(["ind_pres","ind_imp","ind_fut","cond_pres","sub_pres","ind_ps"]).forEach(k=>{ const r=(c[k]||[])[it.i]; if(r && r.form!==it.r.form) others.add(r.form); });
+    const opts=[it.r.form,...[...others].sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+    A.innerHTML=promptHead(it.v,it.T)+'<p>Scegli la forma giusta per <b>'+esc(personLabel(it.r,it.T)||"—")+'</b>:</p><div class="choices">'+opts.map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join("")+'</div><div class="fb" id="fb0" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><button class="btn" id="exNext">Avanti</button></div>';
+    let done=false;
+    A.querySelectorAll(".choices button").forEach(b=>b.onclick=()=>{ if(done) return; done=true; const ok=b.dataset.o===it.r.form;
+      A.querySelectorAll(".choices button").forEach(x=>{ if(x.dataset.o===it.r.form) x.classList.add("ok"); });
+      if(!ok) b.classList.add("bad"); $("#fb0").className="fb "+(ok?"ok":"bad"); $("#fb0").textContent= ok?"Giusto!":"La risposta giusta è: "+rowText(it.r,it.T);
+      bump(ok?"ok":"bad",{v:it.v,T:it.T,p:personLabel(it.r,it.T),ans:it.r.form},b.dataset.o); });
+    $("#exNext").onclick=newEx;
+  }
+  else if(EX==="which"){
+    const sel=S.tenses.length>=2? S.tenses : TENSES.map(t=>t.k);
+    const it=rnd(items); cur=it;
+    const forms=new Set(); TENSES.forEach(T=>{ const r=(conjOf(it.v)[T.k]||[])[it.i]; if(r && r.form===it.r.form) forms.add(T.k); });
+    let opts=[it.T.k]; const pool2=sel.filter(k=>k!==it.T.k && !forms.has(k)); while(opts.length<4 && pool2.length){ opts.push(pool2.splice(Math.floor(Math.random()*pool2.length),1)[0]); }
+    const fill=TENSES.map(t=>t.k).filter(k=>!opts.includes(k)&&!forms.has(k)); while(opts.length<4 && fill.length) opts.push(fill.splice(Math.floor(Math.random()*fill.length),1)[0]);
+    opts=opts.sort(()=>Math.random()-.5);
+    const TT=k=>TENSES.find(t=>t.k===k);
+    A.innerHTML='<div class="prompt"><div class="small muted">Verbo: <b>'+esc(it.v.key)+'</b> ('+esc(it.v.it)+')</div><div class="vb" style="margin-top:6px">'+esc(rowText(it.r,it.T))+'</div></div><p>In quale tempo è questa forma?</p><div class="choices">'+opts.map(k=>'<button data-o="'+k+'"><b>'+MODES[TT(k).m]+' · '+TT(k).n+'</b><br><span class="small muted">'+TT(k).it+'</span></button>').join("")+'</div><div class="fb" id="fb0" style="margin-top:10px"></div><div class="row" style="margin-top:10px"><button class="btn" id="exNext">Avanti</button></div>';
+    let done=false;
+    A.querySelectorAll(".choices button").forEach(b=>b.onclick=()=>{ if(done) return; done=true; const ok=forms.has(b.dataset.o);
+      A.querySelectorAll(".choices button").forEach(x=>{ if(forms.has(x.dataset.o)) x.classList.add("ok"); }); if(!ok) b.classList.add("bad");
+      $("#fb0").className="fb "+(ok?"ok":"bad"); $("#fb0").textContent= ok?"Giusto!":"È "+MODES_IT[it.T.m].toLowerCase()+", "+it.T.n+" ("+it.T.it+").";
+      bump(ok?"ok":"bad",{v:it.v,T:it.T,p:rowText(it.r,it.T),ans:it.T.n+" · "+it.T.it},TT(b.dataset.o).n); });
+    $("#exNext").onclick=newEx;
+  }
+}
+
+/* ===================== NAVIGAZIONE ===================== */
+function showView(id){
+  $$("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.view===id));
+  $$("section.view").forEach(s=>s.hidden = s.id!=="v-"+id);
+  if(location.hash!=="#"+id){ try{ history.replaceState(null,"","#"+id); }catch(e){} }
+  if(id==="allenamento"){ renderTrainInfo(); if(!$("#exArea").innerHTML) newEx(); }
+}
+
+/* ===================== EVENTI ===================== */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-model]"); if(!t) return;
+  if(t.dataset.view) return showView(t.dataset.view);
+  if(t.dataset.say) return speak(t.dataset.say);
+  if(t.dataset.model) return openModel(t.dataset.model);
+  if(t.dataset.k) return openVerb(t.dataset.k);
+  if(t.dataset.open) return openVerb(t.dataset.open);
+  if(t.dataset.acc){ const inp=lastInput && document.body.contains(lastInput)? lastInput : $("#exArea input[type=text]"); if(inp){ const s=inp.selectionStart??inp.value.length, en=inp.selectionEnd??s; inp.value=inp.value.slice(0,s)+t.dataset.acc+inp.value.slice(en); inp.focus(); inp.setSelectionRange(s+1,s+1);} return; }
+  if(t.dataset.del){ vtDel=t.dataset.del; return renderVT(); }
+  if(t.dataset.delno){ vtDel=null; return renderVT(); }
+  if(t.dataset.delyes){ const k=t.dataset.delyes; S.custom=S.custom.filter(c=>{ const x=mkVerb(c.raw); return !x||x.key!==k; }); if(!BASE_VERBS.split("\n").some(l=>{ const x=mkVerb(l.split("|")[0]); return x&&x.key===k; })) S.lists.forEach(l=>l.verbs=l.verbs.filter(x=>x!==k)); vtDel=null; if(S.current===k) S.current="être"; return refreshAll(); }
+  if(t.dataset.preset){ const p=t.dataset.preset; S.tenses = p==="base"?BASE_TENSES.slice(): p==="ind"?TENSES.filter(x=>x.m==="ind").map(x=>x.k): p==="all"?TENSES.map(x=>x.k):[]; save(); renderTenseBoxes(); renderTrainInfo(); renderOv(); newEx(); return; }
+  if(t.dataset.ex){ EX=t.dataset.ex; $$("#exTabs button").forEach(b=>b.setAttribute("aria-selected",b===t)); newEx(); return; }
+});
+document.addEventListener("focusin",e=>{ if(e.target.matches("#exArea input[type=text]")) lastInput=e.target; });
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.t){ S.tenses = TENSES.map(x=>x.k).filter(k=> k===t.dataset.t ? t.checked : S.tenses.includes(k)); save(); renderTrainInfo(); renderOv(); return; }
+  if(t.dataset.tg){ const L=activeList(); if(t.checked) toList(L.id,t.dataset.tg); else L.verbs=L.verbs.filter(x=>x!==t.dataset.tg); save(); fillSources(); renderVT(); renderTrainInfo(); return; }
+  if(t.id==="onlyStudy"){ S.onlyStudy=t.checked; save(); renderOv(); }
+});
+$$("#ovGroup button").forEach(b=>b.onclick=()=>{ ovG=b.dataset.g; $$("#ovGroup button").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderOvList(); });
+$("#ovSearch").oninput=renderOvList; $("#ovSource").onchange=renderOvList;
+$("#mSearch").oninput=renderModels;
+["#vtSearch","#vtGroup","#vtOnly"].forEach(s=>{ $(s).oninput=renderVT; $(s).onchange=renderVT; });
+["#addInf","#addModel","#addAux"].forEach(s=>{ $(s).oninput=addPreview; $(s).onchange=addPreview; });
+$("#addBtn").onclick=()=>{ const raw=$("#addInf").value.trim(); const msg=$("#addMsg"); if(!raw){ msg.className="msg bad"; msg.textContent="Scrivi prima l'infinito del verbo."; return; }
+  const v=addCustom(raw,$("#addIt").value.trim(),$("#addModel").value,$("#addAux").value);
+  if(!v){ msg.className="msg bad"; msg.textContent="Non riesco a coniugare « "+raw+" ». Controlla l'ortografia o scegli il modello giusto."; return; }
+  if($("#addToList").checked) toList(S.active,v.key);
+  S.current=v.key; refreshAll(); msg.className="msg ok"; msg.innerHTML="Aggiunto <b>"+esc(v.key)+"</b> (modello "+mLabel(v.model)+")"+($("#addToList").checked?" e inserito in « "+esc(activeList().name)+" »":"")+". <button class='btn sm' data-open='"+esc(v.key)+"'>Apri la panoramica</button>";
+  $("#addInf").value=""; $("#addIt").value=""; addPreview(); };
+$("#fileIn").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $("#pasteIn").value=String(r.result); $("#impMsg").className="msg"; $("#impMsg").textContent="File « "+f.name+" » caricato: controlla il testo e premi Importa."; }; r.readAsText(f,"utf-8"); };
+$("#impBtn").onclick=()=>{ const txt=$("#pasteIn").value; const msg=$("#impMsg"); if(!txt.trim()){ msg.className="msg bad"; msg.textContent="Carica un file o incolla almeno un verbo."; return; }
+  const {ok,bad}=parseImport(txt); const lid=$("#impList").value; rebuild(); if(lid) ok.forEach(k=>toList(lid,k)); refreshAll();
+  msg.className="msg "+(bad.length?"bad":"ok"); msg.innerHTML="Importati "+ok.length+" verbi"+(lid?" nella lista « "+esc(S.lists.find(l=>l.id===lid).name)+" »":"")+"."+(bad.length?"<br>Non riconosciuti ("+bad.length+"): "+esc(bad.join(", "))+". Aggiungili uno per uno scegliendo il modello.":""); if(!bad.length) $("#pasteIn").value=""; };
+$("#listSel").onchange=e=>{ S.active=e.target.value; $("#listName").value=""; refreshAll(); };
+$("#listNew").onclick=()=>{ const n=$("#listName").value.trim()||("Lista "+(S.lists.length+1)); const id="l"+Date.now(); S.lists.push({id,name:n,verbs:[]}); S.active=id; $("#listName").value=""; refreshAll(); $("#listMsg").className="msg ok"; $("#listMsg").textContent="Creata la lista « "+n+" ». Ora spunta i verbi nella tabella."; };
+$("#listRen").onclick=()=>{ const n=$("#listName").value.trim(); if(!n){ $("#listMsg").className="msg bad"; $("#listMsg").textContent="Scrivi il nuovo nome nel campo accanto."; return; } activeList().name=n; $("#listName").value=""; refreshAll(); $("#listMsg").className="msg ok"; $("#listMsg").textContent="Lista rinominata."; };
+function delBtn(){ $("#listDelWrap").innerHTML='<button class="btn danger" id="listDel">Elimina</button>'; $("#listDel").onclick=()=>{ if(S.lists.length<2){ $("#listMsg").className="msg bad"; $("#listMsg").textContent="Deve restare almeno una lista."; return; } $("#listDelWrap").innerHTML='<span class="confirm">Eliminare « '+esc(activeList().name)+' »? <button class="btn sm danger" id="ldY">Sì</button><button class="btn sm" id="ldN">No</button></span>'; $("#ldN").onclick=delBtn; $("#ldY").onclick=()=>{ S.lists=S.lists.filter(l=>l.id!==S.active); S.active=S.lists[0].id; delBtn(); refreshAll(); }; }; }
+delBtn();
+$("#selAll").onclick=()=>{ const q=$("#vtSearch").value.trim().toLowerCase(), g=$("#vtGroup").value; VERBS.filter(v=>(g==="all"||String(v.g)===g)&&(!q||v.key.includes(q)||v.it.toLowerCase().includes(q))).forEach(v=>toList(S.active,v.key)); refreshAll(); };
+$("#selNone").onclick=()=>{ activeList().verbs=[]; refreshAll(); };
+$("#expBtn").onclick=()=>{ const txt=verbsOfList(S.active).map(v=>v.key+" ; "+v.it+" ; "+mLabel(v.model)).join("\n"); $("#pasteIn").value=txt; const done=()=>{ $("#listMsg").className="msg ok"; $("#listMsg").textContent="Lista copiata negli appunti (e messa nel riquadro « Carica una lista »): puoi incollarla in un documento o darla a un compagno."; };
+  try{ navigator.clipboard.writeText(txt).then(done,()=>{ $("#pasteIn").select(); $("#listMsg").className="msg"; $("#listMsg").textContent="Il testo è nel riquadro « Carica una lista »: selezionalo e copialo."; }); }catch(e){ $("#pasteIn").select(); } };
+$("#trList").onchange=()=>{ renderTrainInfo(); newEx(); };
+$("#optAcc").onchange=e=>{ S.acc=e.target.checked; save(); };
+$("#scReset").onclick=()=>{ score={ok:0,tot:0,streak:0}; review=[]; ["#scOk","#scTot","#scStreak"].forEach(s=>$(s).textContent="0"); $("#scBar").style.width="0"; $("#reviewBox").hidden=true; };
+
+/* ===================== AVVIO ===================== */
+rebuild(); fillModelSelect(); fillSources(); renderOvList(); renderOv(); renderRules(); renderModels(); renderVT(); renderTenseBoxes(); addPreview();
+$("#optAcc").checked=!!S.acc;
+const h=(location.hash||"").slice(1); if(["panoramica","regole","modelli","verbi","allenamento"].includes(h)) showView(h);
+window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(["panoramica","regole","modelli","verbi","allenamento"].includes(h)) showView(h); });
+</script>
+
+</body></html>

@@ -1,0 +1,18 @@
+{
+  "summary": "Iteration 6: frontend-only retest of the iteration 5 HIGH bug (stale content on reopen). The bug is FIXED. I made a lab_editable dashboard (TEST_Rig6) in the UI flow: lab example, #export, then btn-export-save (POST 200, lab_editable=true). Then: set the title to V1 with PUT /html, opened ?modifica (h1 'TEST_Rig6 V1'), changed it to V4 with PUT /html, and reopened with a fresh navigation. The FIRST reopen shows 'TEST_Rig6 V4' in the #v-dash view. The lab kv 'dashboards' then holds exactly 1 entry (edit_<id>_<ts>), and 'Le mie dashboard' shows only 1 library entry for it. I also changed it to V5, clicked btn-lab-stop-edit and went back in history: the first open shows V5 and a new edit_<id>_<ts> replaced the old one. Regression OK: #export in edit mode shows export-update-box, btn-export-update returns PUT 200 with toast '«TEST_Rig6» aggiornata', btn-lab-stop-edit removes the banner and clears ?modifica, and a non-lab id (Verbi Tedeschi) shows one toast 'Questa dashboard non è stata creata col Laboratorio' with no banner. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "shim.js edudash-open looks for older copies by prefix (indexOf('edit_'+id)===0). Dashboard ids are fixed-length UUIDs, so in practice it cannot remove another dashboard's copy. Matching on 'edit_'+id+'_' would make that explicit, and it would still miss legacy 'edit_<id>' docs that have no suffix (consider matching both).",
+    "The lab kv 'images' docs written on open are still never cleaned up. The edit_* library copies also stay after the edit ends or the dashboard is deleted (minor clutter, unchanged from iteration 5)."
+  ],
+  "updated_files": ["/app/test_reports/iteration_6.json"],
+  "success_rate": {"backend": "skipped", "frontend": "100%"},
+  "test_credentials": "docente@scuola.ch / Docente2026!",
+  "seed_data_creation": "Created and deleted by id: dashboard TEST_Rig6 (a66da416-3eb7-4eb8-850f-e973ccf9083a), its lab kv dashboards/edit_a66da416..._* doc, and images/i_esempio_ciclo (written in this run). The lab kv is empty again. Seeded dashboards and the lab HTML were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Lab id 43a1fd7c-8d2c-4411-9caf-54e1997cd8a4, Storia class 55dc6fe3-..., subject 31beb8d7-655b-4202-86cf-8492a8bc1ae6. The lab script keeps its globals out of the window scope (EXAMPLE and buildExport are not reachable from evaluate). To create a lab export, click [data-open-example] in the lab iframe, then #export, then btn-export-save. To change the title externally, fetch the html, strip the shim script tag, replace the first \"title\":\"...\", then PUT /api/dashboards/<id>/html."
+}

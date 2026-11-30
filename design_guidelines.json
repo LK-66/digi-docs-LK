@@ -1,0 +1,154 @@
+{
+  "project_identity": {
+    "name": "EduDash Ticino - Piattaforma Dashboard Scolastiche",
+    "target_audience": "Scuola Media (Canton Ticino) - Studenti e Docenti",
+    "tone_and_vibe": "Swiss-Modern Educational Bento: Clean, precise, high-clarity layout with vibrant color-coded subject branding and tactile interactive cards.",
+    "ui_language": "Italian (it-CH)"
+  },
+  "typography": {
+    "headings_font": "Bricolage Grotesque, sans-serif",
+    "body_font": "Atkinson Hyperlegible, sans-serif",
+    "mono_font": "JetBrains Mono, monospace",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&display=swap",
+    "scale": {
+      "h1_hero": "text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight",
+      "h2_section": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h3_card": "text-lg sm:text-xl font-semibold tracking-normal",
+      "body": "text-base leading-relaxed font-normal",
+      "caption": "text-xs uppercase tracking-wider font-semibold"
+    }
+  },
+  "color_palette": {
+    "theme_mode": "Light Default with Dark Mode Toggle support",
+    "background_light": "#F8FAFC",
+    "surface_light": "#FFFFFF",
+    "border_light": "#E2E8F0",
+    "text_primary": "#0F172A",
+    "text_muted": "#64748B",
+    "primary_brand": {
+      "main": "#1E3A8A",
+      "accent": "#2563EB",
+      "light": "#EFF6FF"
+    },
+    "subjects": {
+      "tedesco": {
+        "name": "Tedesco",
+        "primary": "#D97706",
+        "bg_soft": "#FEF3C7",
+        "border": "#FDE68A",
+        "text": "#92400E"
+      },
+      "francese": {
+        "name": "Francese",
+        "primary": "#0284C7",
+        "bg_soft": "#E0F2FE",
+        "border": "#BAE6FD",
+        "text": "#075985"
+      },
+      "italiano": {
+        "name": "Italiano",
+        "primary": "#059669",
+        "bg_soft": "#D1FAE5",
+        "border": "#A7F3D0",
+        "text": "#065F46"
+      },
+      "inglese": {
+        "name": "Inglese",
+        "primary": "#7C3AED",
+        "bg_soft": "#EDE9FE",
+        "border": "#DDD6FE",
+        "text": "#5B21B6"
+      },
+      "storia": {
+        "name": "Storia e Civica",
+        "primary": "#EA580C",
+        "bg_soft": "#FFEDD5",
+        "border": "#FED7AA",
+        "text": "#9A3412"
+      },
+      "matematica": {
+        "name": "Matematica",
+        "primary": "#0891B2",
+        "bg_soft": "#CFFAFE",
+        "border": "#A5F3FC",
+        "text": "#155E75"
+      },
+      "scienze": {
+        "name": "Scienze Naturali",
+        "primary": "#16A34A",
+        "bg_soft": "#DCFCE7",
+        "border": "#BBF7D0",
+        "text": "#166534"
+      }
+    },
+    "badges": {
+      "pronta": {
+        "label": "Pronta",
+        "bg": "#DCFCE7",
+        "text": "#15803D",
+        "border": "#86EFAC"
+      },
+      "generatore_ai": {
+        "label": "Generatore AI",
+        "bg": "#F3E8FF",
+        "text": "#6B21A8",
+        "border": "#D8B4FE"
+      },
+      "prototipo": {
+        "label": "Prototipo",
+        "bg": "#FEF3C7",
+        "text": "#B45309",
+        "border": "#FDE68A"
+      }
+    }
+  },
+  "layout_and_grids": {
+    "header": {
+      "type": "Crystal Glass Sticky Nav",
+      "classes": "sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 border-b border-slate-200/80 px-4 sm:px-8 py-3 flex items-center justify-between"
+    },
+    "hero_section": "Swiss Bento Hero with title, subject stats pills, search input, and role toggle indicator",
+    "subjects_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-4 sm:p-8",
+    "dashboards_grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 sm:p-8",
+    "iframe_viewer": "fixed inset-0 z-50 flex flex-col bg-slate-900 text-white animate-in fade-in duration-200"
+  },
+  "interactive_components": {
+    "teacher_mode_toggle": "Banner & Modal status indicating 'Modalità Docente (Modifica Attiva)' vs 'Vista Studente (Sola Lettura)'",
+    "upload_html_dialog": "Shadcn Dialog for drag-and-drop HTML dashboard file upload with subject assignment, title, and badge tags",
+    "add_subject_dialog": "Modal to create/edit subjects with color selector and icon picker",
+    "duplicate_generator_modal": "Template cloner that lets teacher copy the AI Generator / Laboratorio Schede into any subject",
+    "ai_generator_workbench": "Interactive prototype where teacher/student uploads TXT/PDF material or pastes text to generate interactive study flashcards & quizzes"
+  },
+  "image_urls": {
+    "classroom_banner": "https://images.unsplash.com/photo-1509062522246-3755977927d7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwyfHxzdHVkZW50cyUyMHN0dWR5aW5nJTIwbGVhcm5pbmclMjBtaWRkbGUlMjBzY2hvb2wlMjBpbnRlcmFjdGl2ZXxlbnwwfHx8fDE3OTM5MTY2Mjh8MA&ixlib=rb-4.1.0&q=85",
+    "student_studying": "https://images.unsplash.com/photo-1588072432836-e10032774350?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxzdHVkZW50cyUyMHN0dWR5aW5nJTIwbGVhcm5pbmclMjBtaWRkbGUlMjBzY2hvb2wlMjBpbnRlcmFjdGl2ZXxlbnwwfHx8fDE3OTM5MTY2Mjh8MA&ixlib=rb-4.1.0&q=85",
+    "digital_desk": "https://images.unsplash.com/photo-1728455635901-bb16530faf40?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHw0fHxzdHVkZW50cyUyMHN0dWR5aW5nJTIwbGVhcm5pbmclMjBtaWRkbGUlMjBzY2hvb2wlMjBpbnRlcmFjdGl2ZXxlbnwwfHx8fDE3OTM5MTY2Mjh8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "data_testid_conventions": {
+    "nav_brand": "nav-brand-logo",
+    "teacher_login_button": "btn-teacher-login",
+    "teacher_logout_button": "btn-teacher-logout",
+    "role_badge": "badge-current-role",
+    "subject_card": "subject-card-{subject_id}",
+    "add_subject_button": "btn-add-subject",
+    "subject_search_input": "input-search-subjects",
+    "dashboard_card": "dashboard-card-{dashboard_id}",
+    "open_dashboard_button": "btn-open-dashboard-{dashboard_id}",
+    "upload_dashboard_button": "btn-upload-dashboard",
+    "duplicate_generator_button": "btn-duplicate-generator",
+    "iframe_back_button": "btn-iframe-back",
+    "iframe_fullscreen_button": "btn-iframe-fullscreen",
+    "iframe_open_new_tab_button": "btn-iframe-new-tab",
+    "ai_generator_input": "input-ai-material-text",
+    "ai_generator_submit": "btn-ai-generate"
+  },
+  "instructions_to_main_agent": [
+    "Use JavaScript (.js / .jsx) for all frontend react components (DO NOT use TypeScript .tsx).",
+    "Import Google Fonts Atkinson Hyperlegible and Bricolage Grotesque in index.html.",
+    "Implement student-only view by default, with a clean Teacher Login button (e.g., credentials teacher@scuola.ch / docente2026 or quick PIN).",
+    "When Teacher is logged in, show 'Modalità Docente' floating badge, plus editing controls: 'Aggiungi Materia', 'Carica Dashboard HTML', 'Modifica/Elimina', 'Duplica Generatore'.",
+    "The embedded dashboard viewer MUST render the dashboard inside an iframe with full height and sandbox security attributes, paired with a slim control header (back button, title, open in new window button).",
+    "Include pre-configured ready dashboards for German Verbs & Vocab, French Verbs, and an interactive AI Generator prototype ('Laboratorio Schede').",
+    "Ensure all interactive buttons, inputs, links, and cards have explicit data-testid attributes per the defined conventions."
+  ]
+}

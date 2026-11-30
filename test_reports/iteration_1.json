@@ -1,0 +1,36 @@
+{
+  "summary": "First full run (backend + frontend). Backend pytest: 15/15 passed (auth cookie flags, wrong pw 401, brute-force 429 after 5 tries, CORS with credentials, public reads, 401 on every non-admin write incl. kv/ai/duplicate/patch, subject CRUD + validation, HTML upload/shim injection/patch/delete, cannot delete a subject that has dashboards, duplicate Laboratorio Schede into Storia, KV put/list ordered desc/get/delete, AI job finishes with {ok:true}). Frontend Playwright: public home (5 subjects, counts, no admin controls), subject page badges, viewer iframe loads all 5 seeded dashboards with window.claude available, back button, teacher login (error + success, badge + Esci), add/edit/delete subject, error toast when deleting a subject with dashboards, HTML upload + viewer, Da modello duplicate, edit (title/kind/move subject), delete dashboard, logout persists after reload. Laboratorio Schede AI generation from pasted text in a TEST copy worked end-to-end in about 40s. Mobile 390px home: no horizontal overflow. No functional bugs found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/auth/login", "issue": "Lockout identifier uses request.client.host, which is the ingress pod IP (10.81.x.x), not the real client. All users behind the ingress share the same IP, and the IP changes between ingress pods. Use the first X-Forwarded-For entry."},
+      {"endpoint": "POST /api/ai/jobs", "issue": "asyncio.create_task result is not kept, so the task can be garbage-collected mid-run. Keep references in a set. Jobs stuck in 'running' after a backend restart are never marked as error."},
+      {"endpoint": "DELETE /api/kv/{did}/doc", "issue": "Does not check that the dashboard exists, unlike PUT. Harmless but inconsistent."},
+      {"endpoint": "POST /api/subjects/{sid}/dashboards", "issue": "Reads the whole file into memory before the 8MB check."},
+      {"endpoint": "JobIn", "issue": "images max_length=6, but the shim advertises maxCount 5. Minor mismatch."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Global", "issues": ["Public pages call /api/auth/me and get a 401 in the console on every load (expected for anonymous users; just noise)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_school_dashboards.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: use X-Forwarded-For for the brute-force lockout identifier",
+    "Optional: keep strong references to AI background tasks"
+  ],
+  "critical_code_review_comments": [
+    "Uploaded HTML is served from the same origin as the app and the API, with credentialed fetch available. Any uploaded dashboard script runs with the teacher's cookie. This is acceptable because only the teacher uploads, but it is a trust boundary: consider a sandboxed iframe or a separate origin if non-trusted HTML is ever allowed.",
+    "HTML_CACHE in server.py is an unbounded in-process dict (fine for a few dashboards)."
+  ],
+  "updated_files": ["/app/backend/tests/test_school_dashboards.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "docente@scuola.ch / Docente2026! (from /app/memory/test_credentials.md). bcrypt hash starts with $2b$.",
+  "seed_data_creation": "None persisted. TEST_ subjects/dashboards were created and deleted by id (dashboards are soft-deleted). Test login_attempts rows were removed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=... pytest tests/test_school_dashboards.py (pytest.ini uses xdist). The seed has 5 dashboards and 5 subjects; do not touch them. For AI in Laboratorio Schede, duplicate it first (POST /api/dashboards/{id}/duplicate), then in the iframe click #paste-wrap, fill #paste and click #create. #v-dash appears after about 40s."
+}

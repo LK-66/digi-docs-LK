@@ -1,0 +1,21 @@
+{
+  "summary": "Iteration 8: checked the Netlify config and re-tested teacher login in preview. netlify.toml parses as valid TOML (tomllib): base=frontend, publish=build, NODE_VERSION=20. Ran the build command from /app/frontend with API_ORIGIN=https://x.test and REACT_APP_BACKEND_URL=https://y.netlify.app: exit 0, and build/_redirects holds exactly 2 lines: '/api/*  https://x.test/api/:splat  200!' and '/*  /index.html  200'. The bundle has y.netlify.app baked in and no preview URL. build/ was deleted afterwards. Fail-fast: with API_ORIGIN missing, or REACT_APP_BACKEND_URL missing, the command exits 1 before yarn build and no build/ is created. Login regression (UI): docente login works; it redirects to / and the 'Modalità docente' badge appears. Opening /docente while logged in redirects to / with the badge still there. Reloading /docente/laboratorio keeps the session (the lab shows 'Docente: Docente'). Logout works: the badge is gone, the 'Accedi' button is back, /api/auth/me returns 401, and /docente/laboratorio redirects to /docente. API: login sets the access_token cookie with HttpOnly, Secure, SameSite=None and Path=/, with no Domain, so behind the Netlify proxy it becomes a first-party cookie. A CORS preflight from https://y.netlify.app echoes that origin with credentials=true. Netlify itself was not tested (not reachable from here).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make the fail-fast message clear. Right now `test -n` exits 1 with no output, so the Netlify log only shows 'command failed'. For example: `{ [ -n \"$API_ORIGIN\" ] || { echo 'API_ORIGIN missing'; exit 1; }; }`.",
+    "Tell the user that on Netlify REACT_APP_BACKEND_URL must be the Netlify site URL itself (e.g. https://<site>.netlify.app), not the backend URL. Otherwise the calls skip the proxy and the cookie stays third-party. API_ORIGIN must be the backend origin with no trailing slash and no /api, or the rule becomes //api.",
+    "frontend/yarn.lock is untracked in git (git status shows ?? frontend/yarn.lock). Commit it so Netlify installs the same dependency versions."
+  ],
+  "critical_code_review_comments": [
+    "CORS_ORIGINS='*' with allow_credentials works only because Starlette echoes the request origin. Behind the Netlify proxy CORS no longer matters, but setting explicit origins would be safer.",
+    "If the user later adds a custom domain, nothing else needs to change, because the cookie has no Domain attribute."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. Only logged in and out with the docente account. No data was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login redirects to / (not /docente). The lab page /docente/laboratorio has its own header with no btn-teacher-logout; logout is on the home SiteHeader (data-testid btn-teacher-logout, badge-current-role, btn-teacher-login). To check the Netlify build: python3 tomllib, take build.command, run it with bash in /app/frontend with the env vars set, then rm -rf build."
+}

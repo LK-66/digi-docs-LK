@@ -1,0 +1,982 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Français Étapes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<style>
+/* Layout: in alto le étapes salvate (chip) + "Nuova étape"; sotto, l'étape aperta con le schede Vocaboli, Flashcard, Verbi, Grammatica, Esercizi.
+   Tema chiaro scelto di proposito (preferenza del docente). Colori del genere come supporto mnemonico: maschile blu, femminile rosa, plurale arancio. */
+:root{
+  color-scheme:light;
+  --paper:#F6F7FB; --surface:#FFFFFF; --sunk:#F0F2F8; --ink:#1A2134; --muted:#586079; --line:#E1E5EE; --line-2:#CBD2E0;
+  --acc:#1F48A8; --acc-fg:#FFFFFF; --acc-soft:#E7EDFB;
+  --gold:#B07D00; --gold-soft:#FFF5D8;
+  --m:#1F5FCB; --m-soft:#E7EFFC; --f:#BE2F70; --f-soft:#FBE8F1; --pl:#C26A00; --pl-soft:#FFF1DF; --x:#5B6478; --x-soft:#EEF0F5;
+  --ok:#17784A; --ok-soft:#E3F4EA; --bad:#B42318; --bad-soft:#FDECEA; --warn:#8F5B00; --warn-soft:#FFF2D2;
+  --flag-b:#0055A4; --flag-w:#FFFFFF; --flag-r:#EF4135;
+  --f-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg.i{width:17px;height:17px;flex:none}
+
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.flag{height:5px;background:linear-gradient(90deg,var(--flag-b) 0 33.3%,var(--flag-w) 33.3% 66.6%,var(--flag-r) 66.6%);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.badge{width:44px;height:44px;border-radius:11px;background:var(--acc);color:var(--acc-fg);display:grid;place-items:center;font:800 17px/1 var(--f-display);flex:none}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;font:800 clamp(20px,2.6vw,25px)/1.1 var(--f-display);text-wrap:balance}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.store{font:600 12px var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--sunk)}
+.store.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:700;font-size:14.5px;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--sunk);border-color:var(--muted)}
+.btn.primary{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+.btn.primary:hover{filter:brightness(1.1);background:var(--acc)}
+.btn.okb{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.btn.badb{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger.armed{background:var(--bad);color:var(--surface)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.row{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.row.split{justify-content:space-between}
+.muted{color:var(--muted)}
+
+/* étapes */
+.etapes{display:flex;gap:8px;flex-wrap:wrap}
+.et{border:1.5px solid var(--line-2);background:var(--surface);border-radius:12px;padding:8px 14px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left;max-width:100%}
+.et b{font:800 16px var(--f-display);overflow-wrap:anywhere}
+.et small{font:600 11.5px var(--f-mono);color:var(--muted)}
+.et:hover{border-color:var(--acc)}
+.et[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.et[aria-pressed="true"] small{color:var(--acc-fg);opacity:.85}
+.et.ex{border-style:dashed}
+.et.new{border-style:dashed;color:var(--acc);border-color:var(--acc);flex-direction:row;gap:6px;align-items:center;font-weight:700}
+
+/* creazione */
+.drop{border:2px dashed var(--line-2);border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--sunk);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--acc-soft)}
+.drop b{font:800 18px var(--f-display)}
+.files{display:flex;flex-direction:column;gap:6px}
+.file{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface)}
+.file span{flex:1;min-width:0;overflow-wrap:anywhere}
+.file small{font:600 12px var(--f-mono);color:var(--muted)}
+.inp{border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:9px 12px;min-width:0}
+.inp.big{font:800 20px var(--f-display);flex:1;min-width:200px}
+.log{display:flex;flex-direction:column;gap:4px;font:13.5px var(--f-mono);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:240px;overflow-y:auto}
+.log .ok{color:var(--ok)} .log .bad{color:var(--bad)} .log .run{color:var(--acc)}
+.progress{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden;border:1px solid var(--line);width:100%}
+.progress i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.note{background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:14px}
+.note.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* testata étape */
+.et-head{display:flex;gap:12px 16px;align-items:flex-start;flex-wrap:wrap}
+.et-head h2{margin:0;font:800 clamp(24px,3.4vw,32px)/1.1 var(--f-display);text-wrap:balance;flex:1;min-width:200px;overflow-wrap:anywhere}
+.chipx{display:inline-flex;gap:5px;align-items:center;font:600 12px var(--f-mono);background:var(--sunk);border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat small{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.stat b{font:800 22px/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.stat.k b{color:var(--ok)}
+
+/* tabs */
+.tabs{display:flex;gap:2px 6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{border:0;background:none;padding:10px 14px;font:700 15px var(--f-display);color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;display:inline-flex;gap:7px;align-items:center}
+.tab small{font:600 11.5px var(--f-mono);background:var(--sunk);border-radius:99px;padding:1px 7px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tab[aria-selected="true"] small{background:var(--acc-soft)}
+
+.seg{display:inline-grid;grid-auto-flow:column;background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1.5px var(--acc) inset}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line-2);background:var(--surface);border-radius:99px;padding:5px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+.chip small{font:600 11px var(--f-mono);color:var(--muted);margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.search{position:relative;flex:1;min-width:200px;max-width:320px;margin-left:auto}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:9px 12px 9px 36px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--acc)}
+.legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.g{display:inline-block;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12.5px}
+.g-m{color:var(--m);background:var(--m-soft)} .g-f{color:var(--f);background:var(--f-soft)} .g-pl{color:var(--pl);background:var(--pl-soft)} .g-x{color:var(--x);background:var(--x-soft)}
+.c-m{color:var(--m)} .c-f{color:var(--f)} .c-pl{color:var(--pl)}
+
+/* lista vocaboli */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse}
+#vocTbl{min-width:660px}
+th{background:var(--sunk);text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.grp td{background:var(--sunk);font:800 14px var(--f-display);color:var(--acc);padding:7px 12px}
+td.fr{font-weight:700;font-size:16.5px}
+td.fr small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+td.it{font-size:15.5px}
+td.ex{font-size:13.5px;color:var(--muted);max-width:300px}
+td.ex i{color:var(--ink)}
+td.act{white-space:nowrap;width:1%}
+td input{width:100%;border:1px solid var(--line-2);border-radius:7px;padding:5px 8px;background:var(--surface)}
+.hidecol{color:transparent!important;background:repeating-linear-gradient(45deg,var(--sunk) 0 6px,var(--line) 6px 12px);border-radius:6px;cursor:pointer;user-select:none}
+.hidecol *{visibility:hidden}
+.icbtn{border:1px solid var(--line-2);background:var(--surface);border-radius:8px;width:34px;height:32px;cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle}
+.icbtn:hover{border-color:var(--acc)}
+.icbtn.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.icbtn.armed{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.empty{padding:22px;color:var(--muted);text-align:center}
+
+/* flashcard */
+.fc-area{display:grid;gap:14px;justify-items:center}
+.fc{width:min(560px,100%);aspect-ratio:7/5;max-width:100%;perspective:1400px;cursor:pointer;border:0;background:none;padding:0}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;border:2px solid var(--line);background:var(--surface);box-shadow:0 8px 30px rgba(30,40,80,.08);text-align:center}
+.face.back{transform:rotateY(180deg)}
+.face.g-m{border-color:var(--m);background:linear-gradient(180deg,var(--m-soft),var(--surface) 55%)}
+.face.g-f{border-color:var(--f);background:linear-gradient(180deg,var(--f-soft),var(--surface) 55%)}
+.face.g-pl{border-color:var(--pl);background:linear-gradient(180deg,var(--pl-soft),var(--surface) 55%)}
+.fc-word{font:800 clamp(26px,5vw,42px)/1.1 var(--f-display);text-wrap:balance;overflow-wrap:anywhere}
+.fc-sub{font-size:15px;color:var(--muted)}
+.fc-ex{font-size:15px;font-style:italic;color:var(--muted);max-width:44ch}
+.fc-corner{position:absolute;top:12px;left:14px;font:600 12px var(--f-mono);color:var(--muted)}
+.fc-tap{position:absolute;bottom:12px;font-size:12.5px;color:var(--muted)}
+.fc-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.ptext{font:600 13px var(--f-mono);color:var(--muted)}
+
+/* verbi */
+.verbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.verb{border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.verb-h{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;background:var(--sunk)}
+.verb-h div{flex:1;min-width:0}
+.verb-h b{font:800 21px/1.1 var(--f-display);color:var(--acc)}
+.verb-h p{margin:2px 0 0;color:var(--muted)}
+.verb .tns{display:flex;gap:4px;flex-wrap:wrap;padding:10px 14px 0}
+.verb .tns button{border:1px solid var(--line-2);background:var(--surface);border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted)}
+.verb .tns button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.conj{list-style:none;margin:0;padding:8px 14px 14px;display:grid;gap:2px}
+.conj li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+.conj li:last-child{border-bottom:0}
+.conj li span{flex:1;font-size:16px}
+.conj li span em{font-style:normal;color:var(--muted)}
+.vnote{padding:0 14px 12px;font-size:13.5px;color:var(--muted)}
+.mini{border:0;background:none;color:var(--muted);cursor:pointer;padding:2px;border-radius:6px;display:inline-grid;place-items:center}
+.mini:hover{color:var(--acc);background:var(--acc-soft)}
+
+/* grammatica */
+.gram{display:flex;flex-direction:column;gap:14px}
+.gcard{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px;display:flex;flex-direction:column;gap:12px}
+.gcard h3{margin:0;font:800 21px/1.15 var(--f-display);color:var(--acc);text-wrap:balance}
+.gcard p{margin:0;max-width:72ch}
+.gcard ul{margin:0;padding-left:1.2rem;display:grid;gap:5px;max-width:72ch}
+.gcard li b,.gcard p b{color:var(--acc)}
+.extbl td{padding:6px 10px}
+.extbl td:first-child{font-weight:700;width:50%}
+
+/* esercizi */
+.ex-card{width:min(640px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.ex-prompt{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px solid var(--line);border-radius:20px;padding:22px;width:100%;background:var(--surface)}
+.ex-prompt .fc-word{font-size:clamp(22px,4.3vw,34px)}
+.answer{width:100%;border:2px solid var(--line-2);border-radius:12px;padding:12px 14px;font:400 19px var(--f-mono);text-align:center;background:var(--sunk)}
+.answer:focus{outline:none;border-color:var(--acc);background:var(--surface);box-shadow:0 0 0 3px var(--acc-soft)}
+.answer.ok{border-color:var(--ok);background:var(--ok-soft)} .answer.bad{border-color:var(--bad);background:var(--bad-soft)} .answer.near{border-color:var(--gold);background:var(--warn-soft)}
+.keys{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.key{width:36px;height:34px;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;font:600 16px var(--f-mono);cursor:pointer}
+.key:hover{border-color:var(--acc)}
+.fb{border-radius:10px;padding:10px 14px;font-weight:700;width:100%}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.bad{background:var(--bad-soft);color:var(--bad)} .fb.mid{background:var(--warn-soft);color:var(--warn)}
+.fb .sol{font-family:var(--f-mono);font-weight:600}
+.fb small{display:block;font-weight:400;color:var(--ink);margin-top:3px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.opt{border:2px solid var(--line-2);background:var(--surface);border-radius:12px;padding:14px 12px;font-size:17px;font-weight:700;cursor:pointer;min-height:58px;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--acc);background:var(--acc-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)} .opt.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.opt:disabled{cursor:default}
+.setup{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:center;align-items:center}
+.setup select{border:1px solid var(--line-2);background:var(--surface);border-radius:9px;padding:7px 10px;max-width:100%}
+.done-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+.done-card .big{font:800 44px var(--f-display);color:var(--acc)}
+.mistakes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.mistakes span{border:1px solid var(--line-2);border-radius:8px;padding:3px 8px;font-size:14px}
+.tag{font:600 12px var(--f-mono);color:var(--muted)}
+
+/* benvenuto */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.step{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--sunk);display:flex;flex-direction:column;gap:4px}
+.step b{font:800 16px var(--f-display)}
+.step span{font:800 13px var(--f-mono);color:var(--acc)}
+.step p{margin:0;font-size:14.5px;color:var(--muted)}
+
+@media (max-width:720px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .search{max-width:none;margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="flag"></div>
+  <div class="top-in">
+    <div class="badge" aria-hidden="true">FR</div>
+    <div class="brand">
+      <h1>Français · Étapes</h1>
+      <p>Carica i PDF, dai un nome all'étape e impara: vocaboli, verbi, grammatica ed esercizi. Traduzione francese → italiano.</p>
+    </div>
+    <span class="store" id="storeTag">Caricamento…</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" aria-label="Étapes">
+    <div class="row split">
+      <span class="lbl">Le tue étapes</span>
+      <span class="tag" id="etCount"></span>
+    </div>
+    <div class="etapes" id="etapes"></div>
+  </section>
+
+  <!-- creazione / aggiunta -->
+  <section class="card" id="creator" hidden>
+    <div class="row split">
+      <h2 style="margin:0;font:800 22px var(--f-display)" id="crTitle">Nuova étape</h2>
+      <button class="btn sm" id="crClose" type="button">Chiudi</button>
+    </div>
+    <div class="row" id="crNameRow">
+      <label class="lbl" for="crName">Nome</label>
+      <input class="inp big" id="crName" placeholder="es. Étape 1" maxlength="60">
+    </div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Scegli i file PDF">
+      <svg class="i" style="width:30px;height:30px;color:var(--acc)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+      <b>Trascina qui uno o più PDF</b>
+      <span class="muted">oppure clicca per sceglierli. Vanno bene anche le scansioni del libro o delle schede.</span>
+      <input type="file" id="fileInp" accept="application/pdf,.pdf" multiple hidden>
+    </div>
+    <div class="files" id="fileList"></div>
+    <div class="note" id="crNote" hidden></div>
+    <div class="row">
+      <button class="btn primary" id="crGo" type="button" disabled>Crea l'étape</button>
+      <button class="btn" id="crStop" type="button" hidden>Ferma</button>
+      <span class="muted" id="crHint">Claude legge ogni pagina e prepara vocaboli, verbi, grammatica ed esercizi.</span>
+    </div>
+    <div id="crRun" hidden style="display:flex;flex-direction:column;gap:8px">
+      <div class="progress"><i id="crBar"></i></div>
+      <div class="log" id="crLog" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- étape aperta -->
+  <section class="card" id="view" hidden></section>
+
+  <!-- benvenuto -->
+  <section class="card" id="welcome" hidden>
+    <h2 style="margin:0;font:800 24px var(--f-display)">Come funziona</h2>
+    <div class="steps">
+      <div class="step"><span>1</span><b>Carica i PDF</b><p>Uno o più file: liste di vocaboli, tabelle dei verbi, pagine di grammatica, anche fotografate o scansionate.</p></div>
+      <div class="step"><span>2</span><b>Dai un nome</b><p>Per esempio «Étape 1». L'étape viene salvata e la ritrovi qui in alto.</p></div>
+      <div class="step"><span>3</span><b>Impara ed esercitati</b><p>Lista dei vocaboli, flashcard, coniugazioni, regole spiegate in italiano ed esercizi corretti subito.</p></div>
+    </div>
+    <div class="row"><button class="btn primary" id="wNew" type="button">Crea la prima étape</button><span class="muted">Qui sopra trovi un'étape di esempio da provare.</span></div>
+  </section>
+</main>
+
+<script>
+(function(){
+/* ================= util ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(_) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} };
+const fmtDate = t => { try { return new Date(t).toLocaleDateString('it-CH', { day:'numeric', month:'short', year:'numeric' }); } catch(_) { return ''; } };
+const IC = {
+  speak:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  star:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg>',
+  edit:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  del:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  plus:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  search:'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+};
+
+/* ================= voce francese ================= */
+const synth = (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') ? speechSynthesis : null;
+let frVoice = null;
+function pickVoice(){ if (!synth) return; const v = synth.getVoices(); frVoice = v.find(x => /^fr[-_]FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; }
+if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch(_){} }
+function say(t){ if (!synth || !t) return; synth.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/\(e\)|\(s\)|\(es\)/g,'')); u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = 0.9; synth.speak(u); }
+
+/* ================= confronto risposte ================= */
+const noAcc = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
+const norm = s => String(s ?? '').toLowerCase().replace(/[’`´]/g,"'").replace(/\s*'\s*/g,"'").replace(/[.!?¿¡,;:«»"]/g,' ').replace(/\s+/g,' ').trim();
+function variants(ans){
+  const out = new Set();
+  String(ans ?? '').split(/\s*(?:\||\/\/)\s*/).forEach(a => {
+    a = a.trim(); if (!a) return;
+    // "allé(e)" → allé, allée
+    const withP = a.replace(/\(([^)]*)\)/g, '$1'), noP = a.replace(/\([^)]*\)/g, '');
+    [a, withP, noP].forEach(x => out.add(norm(x)));
+  });
+  return [...out].filter(Boolean);
+}
+function check(input, ans, alt){
+  const g = norm(input); if (!g) return 'bad';
+  const vs = variants(ans).concat((alt || []).flatMap(variants));
+  if (vs.includes(g)) return 'ok';
+  if (vs.some(v => noAcc(v) === noAcc(g))) return 'near';
+  return 'bad';
+}
+
+/* ================= stato ================= */
+const S = { etapes: [], cur: null, tab: 'voc', store: 'none', col: null, sample: null, imgLimits: null };
+const EXAMPLE = {
+  id: 'esempio', isExample: true, name: 'Esempio · Se présenter', created: Date.now(), sources: ['Esempio incluso, non salvato'],
+  vocab: [
+    ['bonjour','buongiorno','espressione','','Salutare'],['salut','ciao','espressione','','Salutare'],['au revoir','arrivederci','espressione','','Salutare'],['merci','grazie','espressione','','Salutare'],
+    ['le garçon','il ragazzo','nome','m','Le persone'],['la fille','la ragazza','nome','f','Le persone'],["l'ami","l'amico",'nome','m','Le persone'],["l'amie","l'amica",'nome','f','Le persone'],['les parents','i genitori','nome','pl','Le persone'],
+    ['la maison','la casa','nome','f','La casa e la scuola'],["l'école","la scuola",'nome','f','La casa e la scuola'],['le livre','il libro','nome','m','La casa e la scuola'],['le cahier','il quaderno','nome','m','La casa e la scuola']
+  ].map(([fr,it,tipo,genere,tema]) => ({ id: uid(), fr, it, tipo, genere, tema, ex_fr: '', ex_it: '' })),
+  verbs: [
+    { id: uid(), inf: 'être', it: 'essere', gruppo: '3', aux: 'avoir', tempi: { 'présent': ['je suis','tu es','il/elle/on est','nous sommes','vous êtes','ils/elles sont'] }, nota: 'Verbo irregolare, da imparare a memoria.' },
+    { id: uid(), inf: 'avoir', it: 'avere', gruppo: '3', aux: 'avoir', tempi: { 'présent': ["j'ai",'tu as','il/elle/on a','nous avons','vous avez','ils/elles ont'] }, nota: '' },
+    { id: uid(), inf: "s'appeler", it: 'chiamarsi', gruppo: '1', aux: 'être', tempi: { 'présent': ["je m'appelle","tu t'appelles","il/elle/on s'appelle",'nous nous appelons','vous vous appelez',"ils/elles s'appellent"] }, nota: 'Raddoppia la l davanti a una e muta: appelle.' }
+  ],
+  grammar: [{
+    id: uid(), titolo: "Gli articoli determinativi (le, la, l', les)",
+    spiegazione: "In francese l'articolo determinativo cambia secondo il genere e il numero del nome, come in italiano.",
+    regole: ['<b>le</b> davanti a un nome maschile singolare: le livre', '<b>la</b> davanti a un nome femminile singolare: la maison', "<b>l'</b> davanti a vocale o h muta: l'ami, l'école", '<b>les</b> per tutti i nomi plurali: les parents'],
+    esempi: [['le garçon','il ragazzo'],["l'école",'la scuola'],['les filles','le ragazze']],
+    esercizi: [
+      { tipo:'completa', domanda:'___ livre', risposta:'le', alt:[], it:'il libro' },
+      { tipo:'completa', domanda:'___ maison', risposta:'la', alt:[], it:'la casa' },
+      { tipo:'completa', domanda:'___ ami', risposta:"l'", alt:['l'], it:"l'amico" },
+      { tipo:'scelta', domanda:'___ parents', opzioni:['le','la','les'], corretta:2, it:'i genitori' },
+      { tipo:'scelta', domanda:'___ école', opzioni:['la',"l'",'le'], corretta:1, it:'la scuola' },
+      { tipo:'traduci', domanda:'la ragazza', risposta:'la fille', alt:[], it:'' }
+    ]
+  }]
+};
+
+/* ================= salvataggio ================= */
+const known = id => new Set(lsGet('fr-known-' + id, []));
+function setKnown(eid, vid, on){ const k = known(eid); on ? k.add(vid) : k.delete(vid); lsSet('fr-known-' + eid, [...k]); }
+
+async function initStore(){
+  const C = window.claude;
+  let db = null, user = null;
+  if (C && C.use) {
+    [db, user, S.sample] = await Promise.all([C.use('db').catch(()=>null), C.use('user').catch(()=>null), C.use('sample').catch(()=>null)]);
+    if (S.sample) { try { S.imgLimits = (await S.sample.limits()).images || null; } catch(_) {} }
+  }
+  if (db && user) {
+    try {
+      const id = await user.id();
+      if (id) {
+        S.col = db.collection('data/users/' + id);
+        const snap = await S.col.get();
+        S.etapes = snap.docs.map(d => d.data()).filter(Boolean);
+        S.store = 'db';
+      }
+    } catch(_) { S.col = null; }
+  }
+  if (S.store !== 'db') { S.etapes = lsGet('fr-etapes', []); S.store = 'local'; }
+  S.etapes.sort((a, b) => (a.created || 0) - (b.created || 0));
+  const tag = $('#storeTag');
+  tag.textContent = S.store === 'db' ? 'Salvataggio nel tuo account' : 'Salvataggio solo in questo browser';
+  tag.classList.toggle('ok', S.store === 'db');
+}
+async function persist(e){
+  if (e.isExample) return;
+  e.updated = Date.now();
+  if (S.store === 'db' && S.col) {
+    try { await S.col.doc(e.id).set(JSON.parse(JSON.stringify(e))); return; }
+    catch(err) { toastNote('Non sono riuscito a salvare nel tuo account: ' + (err && err.message || 'errore') + '. Riprova tra poco.'); }
+  } else lsSet('fr-etapes', S.etapes);
+}
+async function removeEtape(e){
+  S.etapes = S.etapes.filter(x => x.id !== e.id);
+  if (S.store === 'db' && S.col) { try { await S.col.doc(e.id).delete(); } catch(_) {} }
+  else lsSet('fr-etapes', S.etapes);
+  try { localStorage.removeItem('fr-known-' + e.id); } catch(_) {}
+}
+function toastNote(msg){ const v = $('#view'); const n = document.createElement('div'); n.className = 'note bad'; n.textContent = msg; v.prepend(n); setTimeout(() => n.remove(), 8000); }
+
+const curE = () => S.cur === 'esempio' ? EXAMPLE : S.etapes.find(e => e.id === S.cur);
+
+/* ================= lista étapes ================= */
+function renderEtapes(){
+  const box = $('#etapes');
+  const list = S.etapes.length ? S.etapes : [EXAMPLE];
+  box.innerHTML = list.map(e => `<button class="et${e.isExample ? ' ex' : ''}" type="button" data-id="${esc(e.id)}" aria-pressed="${S.cur === e.id}"><b>${esc(e.name)}</b><small>${e.vocab.length} voc · ${e.verbs.length} verbi · ${e.grammar.length} gramm.</small></button>`).join('')
+    + `<button class="et new" type="button" id="etNew">${IC.plus} Nuova étape</button>`;
+  $('#etCount').textContent = S.etapes.length ? S.etapes.length + (S.etapes.length === 1 ? ' étape salvata' : ' étapes salvate') : 'Nessuna étape salvata';
+  box.querySelectorAll('.et[data-id]').forEach(b => b.onclick = () => { S.cur = b.dataset.id; S.tab = 'voc'; resetViewState(); closeCreator(); renderAll(); $('#view').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#etNew').onclick = () => openCreator(null);
+}
+
+/* ================= creazione dai PDF ================= */
+let crFiles = [], crTarget = null, crAbort = null, crBusy = false;
+function openCreator(target){
+  if (crBusy) { $('#creator').scrollIntoView({ behavior: 'smooth' }); return; }
+  crTarget = target; crFiles = [];
+  $('#crTitle').textContent = target ? 'Aggiungi PDF a «' + target.name + '»' : 'Nuova étape';
+  $('#crNameRow').hidden = !!target;
+  $('#crName').value = target ? target.name : 'Étape ' + (S.etapes.length + 1);
+  $('#crGo').textContent = target ? 'Aggiungi all\'étape' : 'Crea l\'étape';
+  $('#crNote').hidden = true; $('#crRun').hidden = true; $('#crLog').innerHTML = '';
+  renderFiles();
+  $('#creator').hidden = false;
+  if (!S.sample) showCrNote('Per leggere i PDF serve che la pagina possa chiedere a Claude: aprila da claude.ai. Le étapes già salvate restano consultabili.', true);
+  $('#creator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => (target ? $('#drop') : $('#crName')).focus(), 250);
+}
+function closeCreator(){ if (crBusy) return; $('#creator').hidden = true; }
+function showCrNote(msg, bad){ const n = $('#crNote'); n.textContent = msg; n.className = 'note' + (bad ? ' bad' : ''); n.hidden = false; }
+function renderFiles(){
+  $('#fileList').innerHTML = crFiles.map((f, i) => `<div class="file"><span>${esc(f.name)}</span><small>${(f.size / 1024 / 1024).toFixed(1)} MB</small>${crBusy ? '' : `<button class="icbtn" type="button" data-rm="${i}" aria-label="Togli ${esc(f.name)}">${IC.del}</button>`}</div>`).join('');
+  $('#fileList').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { crFiles.splice(+b.dataset.rm, 1); renderFiles(); });
+  $('#crGo').disabled = crBusy || !crFiles.length || !S.sample;
+}
+function addFiles(list){
+  [...list].forEach(f => { if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) crFiles.push(f); });
+  renderFiles();
+}
+const drop = $('#drop');
+drop.onclick = () => $('#fileInp').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInp').click(); } };
+$('#fileInp').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); };
+$('#crClose').onclick = closeCreator;
+$('#crStop').onclick = () => { if (crAbort) crAbort.abort(); };
+
+function log(msg, cls){ const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = msg; $('#crLog').append(d); $('#crLog').scrollTop = 1e6; return d; }
+
+const PROMPT = (what) => `Sei un docente di francese per allievi di lingua italiana (scuola media, Svizzera italiana).
+Ti do ${what}. Estrai TUTTO il materiale da imparare presente, senza tralasciare nulla (ogni parola di ogni lista o tabella, ogni verbo, ogni regola), e preparalo per lo studio. Traduzioni sempre dal francese all'italiano.
+
+Rispondi SOLO con JSON valido, senza testo prima o dopo, con questa forma:
+{"vocaboli":[{"fr":"le chat","it":"il gatto","tipo":"nome","genere":"m","tema":"Gli animali","ex_fr":"","ex_it":""}],
+ "verbi":[{"inf":"aller","it":"andare","gruppo":"3","aux":"être","tempi":{"présent":["je vais","tu vas","il/elle/on va","nous allons","vous allez","ils/elles vont"]},"nota":""}],
+ "grammatica":[{"titolo":"","spiegazione":"","regole":[""],"esempi":[["frase francese","traduzione italiana"]],
+   "esercizi":[{"tipo":"completa","domanda":"Je ___ italien. (être)","risposta":"suis","alt":[],"it":"Sono italiano."},
+               {"tipo":"scelta","domanda":"___ maison","opzioni":["le","la","les"],"corretta":1,"it":"la casa"},
+               {"tipo":"traduci","domanda":"Io ho un fratello.","risposta":"J'ai un frère.","alt":[],"it":""}]}]}
+
+Regole:
+- vocaboli: ogni parola o espressione francese da imparare. "tipo" è uno tra nome, verbo, aggettivo, avverbio, espressione, altro. Per i nomi scrivi in "fr" l'articolo determinativo (le, la, l', les) e indica "genere": "m", "f" o "pl" (anche con l'). Per le altre parole "genere" è "". Se un aggettivo ha forma maschile e femminile scrivile così: "grand / grande". "tema" è il titolo della sezione o dell'argomento, in italiano. Usa la traduzione italiana del materiale se c'è, altrimenti scrivila tu. "ex_fr" ed "ex_it": una frase semplice (livello A1-A2) solo se aiuta, altrimenti "".
+- verbi: i verbi di cui il materiale mostra la coniugazione o che sono presentati come verbi da coniugare. "présent" sempre completo con 6 forme e pronome (je/j', tu, il/elle/on, nous, vous, ils/elles). Aggiungi altri tempi solo se compaiono nel materiale ("passé composé", "imparfait", "futur simple", "futur proche", "impératif" con 3 forme, ecc.), sempre con le forme complete. "gruppo": "1", "2" o "3". "aux": "avoir" o "être". I verbi che compaiono solo come parole di una lista vanno in vocaboli con tipo "verbo".
+- grammatica: un elemento per ogni argomento di grammatica (regole, tabelle, schemi). "titolo" in italiano, con il termine francese se utile. "spiegazione": chiara, in italiano, per un allievo di 12-14 anni. "regole": elenco di regole brevi; puoi mettere in evidenza con <b>…</b>. "esempi": almeno 4 coppie. "esercizi": almeno 8, misti tra i tre tipi; nei "completa" il vuoto è ___ e tra parentesi l'indicazione; "alt" contiene altre risposte corrette; "it" è la traduzione italiana della frase.
+- Ignora numeri di pagina, nomi degli allievi, consegne del libro. Se ci sono esercizi già svolti a mano, usane il contenuto corretto ma non copiare eventuali errori.
+- Se una parte non c'è, metti un array vuoto.`;
+
+async function fileToUnits(file, onPage){
+  const data = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  const units = []; let txt = '', txtFrom = 0, imgs = [], imgFrom = 0;
+  const maxImgs = S.imgLimits ? Math.max(1, Math.min(3, S.imgLimits.maxCount || 1)) : 0;
+  const flushTxt = to => { if (txt.trim()) units.push({ kind: 'text', text: txt, from: txtFrom, to }); txt = ''; };
+  const flushImg = to => { if (imgs.length) units.push({ kind: 'img', images: imgs, from: imgFrom, to }); imgs = []; };
+  for (let p = 1; p <= pdf.numPages; p++) {
+    onPage(p, pdf.numPages);
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    let t = ''; let lastY = null;
+    tc.items.forEach(it => { const y = it.transform ? it.transform[5] : null; if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) t += '\n'; else if (t && !t.endsWith(' ')) t += ' '; t += it.str; lastY = y; });
+    const solid = t.replace(/\s/g, '').length;
+    if (solid >= 150) {
+      flushImg(p - 1);
+      if (!txt) txtFrom = p;
+      txt += `\n--- pagina ${p} ---\n` + t;
+      if (txt.length > 6000) flushTxt(p);
+    } else {
+      flushTxt(p - 1);
+      if (!maxImgs) throw new Error('la pagina ' + p + ' è una scansione e in questa vista non si possono inviare immagini a Claude');
+      const vp1 = page.getViewport({ scale: 1 });
+      const scale = Math.min(2.2, 1500 / Math.max(vp1.width, vp1.height));
+      const vp = page.getViewport({ scale });
+      const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      let q = 0.85, blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+      const maxB = (S.imgLimits && S.imgLimits.maxInputBytes) || 5e6;
+      while (blob && blob.size > maxB && q > 0.4) { q -= 0.15; blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); }
+      if (!imgs.length) imgFrom = p;
+      imgs.push(blob);
+      if (imgs.length >= maxImgs) flushImg(p);
+    }
+  }
+  flushTxt(pdf.numPages); flushImg(pdf.numPages);
+  return units;
+}
+
+async function askUnit(unit, fname, signal){
+  const pages = unit.from === unit.to ? 'la pagina ' + unit.from : 'le pagine ' + unit.from + '–' + unit.to;
+  if (unit.kind === 'text') {
+    return S.sample.json(PROMPT(`il testo di ${pages} del file «${fname}»`) + '\n\nTESTO:\n' + unit.text, { signal, modelTier: 'default' });
+  }
+  return S.sample.json(PROMPT(`${unit.images.length === 1 ? "l'immagine" : 'le ' + unit.images.length + ' immagini'} di ${pages} del file «${fname}» (scansioni o foto di schede e libri: leggile con attenzione, anche le tabelle)`), { signal, modelTier: 'default', images: unit.images });
+}
+
+function mergeInto(e, r){
+  const add = { v: 0, b: 0, g: 0 };
+  const key = s => noAcc(norm(s));
+  const vk = new Map(e.vocab.map(v => [key(v.fr), v]));
+  (r && Array.isArray(r.vocaboli) ? r.vocaboli : []).forEach(v => {
+    if (!v || !v.fr || !v.it) return;
+    const k = key(v.fr);
+    if (vk.has(k)) { const o = vk.get(k); if (!o.ex_fr && v.ex_fr) { o.ex_fr = v.ex_fr; o.ex_it = v.ex_it || ''; } return; }
+    const g = ['m','f','pl'].includes(v.genere) ? v.genere : '';
+    const it = { id: uid(), fr: String(v.fr).trim(), it: String(v.it).trim(), tipo: v.tipo || '', genere: g, tema: String(v.tema || 'Vocaboli').trim(), ex_fr: v.ex_fr || '', ex_it: v.ex_it || '' };
+    e.vocab.push(it); vk.set(k, it); add.v++;
+  });
+  const bk = new Map(e.verbs.map(v => [key(v.inf), v]));
+  (r && Array.isArray(r.verbi) ? r.verbi : []).forEach(v => {
+    if (!v || !v.inf || !v.tempi) return;
+    const tempi = {}; Object.entries(v.tempi).forEach(([t, f]) => { if (Array.isArray(f) && f.length) tempi[t] = f.map(String); });
+    if (!Object.keys(tempi).length) return;
+    const k = key(v.inf);
+    if (bk.has(k)) { const o = bk.get(k); Object.entries(tempi).forEach(([t, f]) => { if (!o.tempi[t]) o.tempi[t] = f; }); return; }
+    const it = { id: uid(), inf: String(v.inf).trim(), it: String(v.it || '').trim(), gruppo: String(v.gruppo || ''), aux: v.aux || '', tempi, nota: v.nota || '' };
+    e.verbs.push(it); bk.set(k, it); add.b++;
+  });
+  (r && Array.isArray(r.grammatica) ? r.grammatica : []).forEach(g => {
+    if (!g || !g.titolo) return;
+    const o = e.grammar.find(x => key(x.titolo) === key(g.titolo));
+    const ex = (Array.isArray(g.esercizi) ? g.esercizi : []).filter(x => x && x.domanda && (x.tipo === 'scelta' ? Array.isArray(x.opzioni) && x.opzioni.length > 1 : x.risposta));
+    if (o) { o.regole = o.regole.concat(g.regole || []); o.esempi = o.esempi.concat(g.esempi || []); o.esercizi = o.esercizi.concat(ex); return; }
+    e.grammar.push({ id: uid(), titolo: String(g.titolo), spiegazione: g.spiegazione || '', regole: Array.isArray(g.regole) ? g.regole : [], esempi: Array.isArray(g.esempi) ? g.esempi.filter(x => Array.isArray(x)) : [], esercizi: ex });
+    add.g++;
+  });
+  return add;
+}
+
+const ERR = { not_granted: 'Non hai permesso alla pagina di usare Claude. Ricarica la pagina e consenti quando te lo chiede.', rate_limited: 'Troppe richieste ravvicinate. Aspetta un minuto e riprova.', images_unavailable: 'Questa vista non può inviare immagini a Claude.', image_rejected: 'Un\'immagine della pagina non è stata accettata.', prompt_too_large: 'La parte di testo è troppo lunga.', invalid_json: 'La risposta non era leggibile.', session_expired: 'La sessione è scaduta: ricarica la pagina.', sampling_disabled: 'L\'uso di Claude dalle pagine è disattivato per il tuo account.' };
+const errText = e => (e && ERR[e.code]) || (e && e.message) || 'errore sconosciuto';
+
+$('#crGo').onclick = async () => {
+  if (crBusy || !crFiles.length || !S.sample) return;
+  const name = crTarget ? crTarget.name : ($('#crName').value.trim() || 'Étape ' + (S.etapes.length + 1));
+  const e = crTarget || { id: uid(), name, created: Date.now(), sources: [], vocab: [], verbs: [], grammar: [] };
+  crBusy = true; crAbort = new AbortController();
+  $('#crGo').disabled = true; $('#crStop').hidden = false; $('#crRun').hidden = false; $('#crNote').hidden = true; $('#crLog').innerHTML = ''; renderFiles();
+  const bar = $('#crBar'); bar.style.width = '2%';
+  let stopped = false, okUnits = 0, failUnits = 0;
+  const files = crFiles.slice();
+  try {
+    for (let fi = 0; fi < files.length && !stopped; fi++) {
+      const f = files[fi];
+      const line = log(`${f.name}: lettura delle pagine…`, 'run');
+      let units;
+      try { units = await fileToUnits(f, (p, n) => { line.textContent = `${f.name}: lettura pagina ${p} di ${n}…`; }); }
+      catch(err) { line.textContent = `${f.name}: non riesco a leggerlo (${err.message || err}).`; line.className = 'bad'; failUnits++; continue; }
+      line.textContent = `${f.name}: ${units.length} ${units.length === 1 ? 'parte' : 'parti'} da analizzare.`; line.className = '';
+      for (let ui = 0; ui < units.length; ui++) {
+        if (crAbort.signal.aborted) { stopped = true; break; }
+        const u = units[ui];
+        const pg = u.from === u.to ? 'pag. ' + u.from : 'pagg. ' + u.from + '–' + u.to;
+        const l = log(`  ${pg}: Claude sta leggendo…`, 'run');
+        const t0 = Date.now(); const tick = setInterval(() => { l.textContent = `  ${pg}: Claude sta leggendo… ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
+        try {
+          let r;
+          try { r = await askUnit(u, f.name, crAbort.signal); }
+          catch(err) {
+            // risposta troppo lunga per più pagine: una nuova richiesta pagina per pagina
+            if (err && err.code === 'invalid_json' && u.kind === 'img' && u.images.length > 1) {
+              r = { vocaboli: [], verbi: [], grammatica: [] };
+              for (let k = 0; k < u.images.length; k++) {
+                const sub = await askUnit({ kind: 'img', images: [u.images[k]], from: u.from + k, to: u.from + k }, f.name, crAbort.signal);
+                ['vocaboli','verbi','grammatica'].forEach(x => { if (Array.isArray(sub[x])) r[x] = r[x].concat(sub[x]); });
+              }
+            } else throw err;
+          }
+          const a = mergeInto(e, r);
+          l.textContent = `  ${pg}: +${a.v} vocaboli, +${a.b} verbi, +${a.g} argomenti di grammatica`; l.className = 'ok'; okUnits++;
+        } catch(err) {
+          if (err && err.code === 'cancelled') { l.textContent = `  ${pg}: fermato.`; l.className = 'bad'; stopped = true; }
+          else { l.textContent = `  ${pg}: errore. ${errText(err)}`; l.className = 'bad'; failUnits++; if (err && ['not_granted','sampling_disabled','session_expired'].includes(err.code)) stopped = true; }
+        } finally { clearInterval(tick); }
+        bar.style.width = Math.round(((fi + (ui + 1) / units.length) / files.length) * 100) + '%';
+      }
+      if (!e.sources.includes(f.name)) e.sources.push(f.name);
+    }
+  } finally {
+    crBusy = false; $('#crStop').hidden = true;
+  }
+  const total = e.vocab.length + e.verbs.length + e.grammar.length;
+  if (total) {
+    if (!crTarget) S.etapes.push(e);
+    await persist(e);
+    S.cur = e.id; S.tab = 'voc'; resetViewState();
+    log(`Salvata «${e.name}»: ${e.vocab.length} vocaboli, ${e.verbs.length} verbi, ${e.grammar.length} argomenti.`, 'ok');
+    if (failUnits) showCrNote(`Alcune parti non sono state lette (${failUnits}). Puoi riprovare con «Aggiungi PDF» caricando di nuovo quel file.`);
+    crFiles = []; renderFiles();
+    renderAll();
+  } else {
+    log('Non ho trovato contenuti da salvare.', 'bad');
+    renderFiles();
+  }
+  bar.style.width = '100%';
+};
+
+/* ================= vista étape ================= */
+const V = { tema: '', q: '', hideFr: false, hideIt: false, onlyNew: false, editId: null, delArm: null, etDelArm: false, renaming: false,
+            fc: { list: [], i: 0, flip: false, frFirst: true }, verbT: {}, ex: null, exMode: 'quiz', exOpt: {} };
+function resetViewState(){ Object.assign(V, { tema: '', q: '', editId: null, delArm: null, etDelArm: false, renaming: false, fc: { list: [], i: 0, flip: false, frFirst: true }, verbT: {}, ex: null }); }
+
+function renderAll(){
+  renderEtapes();
+  const e = curE();
+  $('#welcome').hidden = !!S.etapes.length || !!e;
+  const v = $('#view');
+  if (!e) { v.hidden = true; return; }
+  v.hidden = false;
+  const k = known(e.id); const nk = e.vocab.filter(x => k.has(x.id)).length;
+  const tabs = [['voc','Vocaboli',e.vocab.length],['fc','Flashcard',e.vocab.length],['verbi','Verbi',e.verbs.length],['gram','Grammatica',e.grammar.length],['ex','Esercizi','']];
+  v.innerHTML = `
+    <div class="et-head">
+      ${V.renaming ? `<div class="row" style="flex:1"><input class="inp big" id="rnInp" value="${esc(e.name)}" maxlength="60"><button class="btn primary" id="rnOk" type="button">Salva nome</button><button class="btn" id="rnNo" type="button">Annulla</button></div>`
+        : `<h2>${esc(e.name)}</h2>`}
+      ${e.isExample ? '' : `<div class="row">
+        <button class="btn sm" id="eAdd" type="button">${IC.plus} Aggiungi PDF</button>
+        <button class="btn sm" id="eRen" type="button">${IC.edit} Rinomina</button>
+        <button class="btn sm danger${V.etDelArm ? ' armed' : ''}" id="eDel" type="button">${IC.del} ${V.etDelArm ? 'Conferma eliminazione' : 'Elimina'}</button>
+      </div>`}
+    </div>
+    <div class="row">${e.sources.map(s => `<span class="chipx">${esc(s)}</span>`).join('')}${e.isExample ? '' : `<span class="chipx">creata il ${fmtDate(e.created)}</span>`}</div>
+    <div class="stats">
+      <div class="stat"><small>Vocaboli</small><b>${e.vocab.length}</b></div>
+      <div class="stat"><small>Verbi</small><b>${e.verbs.length}</b></div>
+      <div class="stat"><small>Grammatica</small><b>${e.grammar.length}</b></div>
+      <div class="stat k"><small>Vocaboli imparati</small><b>${nk}<span class="muted" style="font-size:15px"> / ${e.vocab.length}</span></b></div>
+    </div>
+    <div class="tabs" role="tablist">${tabs.map(([id, l, n]) => `<button class="tab" role="tab" type="button" data-tab="${id}" aria-selected="${S.tab === id}">${l}${n !== '' ? `<small>${n}</small>` : ''}</button>`).join('')}</div>
+    <div id="pane"></div>`;
+  v.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; V.ex = null; renderAll(); });
+  if (!e.isExample) {
+    $('#eAdd').onclick = () => openCreator(e);
+    $('#eRen').onclick = () => { V.renaming = true; renderAll(); setTimeout(() => $('#rnInp') && $('#rnInp').select(), 30); };
+    $('#eDel').onclick = async () => {
+      if (!V.etDelArm) { V.etDelArm = true; renderAll(); setTimeout(() => { if (V.etDelArm) { V.etDelArm = false; renderAll(); } }, 4000); return; }
+      await removeEtape(e); S.cur = S.etapes.length ? S.etapes[S.etapes.length - 1].id : null; resetViewState(); renderAll();
+    };
+    if (V.renaming) {
+      const ok = async () => { const n = $('#rnInp').value.trim(); if (n) { e.name = n; await persist(e); } V.renaming = false; renderAll(); };
+      $('#rnOk').onclick = ok; $('#rnNo').onclick = () => { V.renaming = false; renderAll(); };
+      $('#rnInp').onkeydown = ev => { if (ev.key === 'Enter') ok(); if (ev.key === 'Escape') { V.renaming = false; renderAll(); } };
+    }
+  }
+  ({ voc: paneVoc, fc: paneFc, verbi: paneVerbi, gram: paneGram, ex: paneEx })[S.tab](e, $('#pane'));
+}
+
+const temi = e => { const m = new Map(); e.vocab.forEach(v => m.set(v.tema || 'Vocaboli', (m.get(v.tema || 'Vocaboli') || 0) + 1)); return [...m]; };
+const gcls = g => g === 'm' ? 'm' : g === 'f' ? 'f' : g === 'pl' ? 'pl' : '';
+const glabel = g => g === 'm' ? 'masc.' : g === 'f' ? 'femm.' : g === 'pl' ? 'plur.' : '';
+
+/* ---------- Vocaboli ---------- */
+function paneVoc(e, p){
+  const k = known(e.id);
+  const tl = temi(e);
+  const q = noAcc(norm(V.q));
+  const rows = e.vocab.filter(v => (!V.tema || v.tema === V.tema) && (!V.onlyNew || !k.has(v.id)) && (!q || noAcc(norm(v.fr + ' ' + v.it)).includes(q)));
+  let lastT = null;
+  p.innerHTML = `
+    <div class="row" style="margin-top:14px">
+      <div class="chips">${tl.length > 1 ? `<button class="chip" type="button" data-t="" aria-pressed="${!V.tema}">Tutti<small>${e.vocab.length}</small></button>` + tl.map(([t, n]) => `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${V.tema === t}">${esc(t)}<small>${n}</small></button>`).join('') : ''}</div>
+      <label class="search">${IC.search}<input id="vq" type="search" placeholder="Cerca in francese o italiano" value="${esc(V.q)}"></label>
+    </div>
+    <div class="row split" style="margin-top:12px">
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="hFr" ${V.hideFr ? 'checked' : ''}> Nascondi francese</label>
+        <label class="chk"><input type="checkbox" id="hIt" ${V.hideIt ? 'checked' : ''}> Nascondi italiano</label>
+        <label class="chk"><input type="checkbox" id="oNew" ${V.onlyNew ? 'checked' : ''}> Solo da imparare</label>
+      </div>
+      <div class="legend">Genere: <span class="g g-m">le · masc.</span><span class="g g-f">la · femm.</span><span class="g g-pl">les · plur.</span></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:12px">
+      <table id="vocTbl"><thead><tr><th>Francese</th><th>Italiano</th><th>Esempio</th><th><span class="sr">Azioni</span></th></tr></thead><tbody>
+      ${rows.length ? rows.map(v => {
+        let grp = '';
+        if (!V.tema && tl.length > 1 && v.tema !== lastT) { grp = `<tr class="grp"><td colspan="4">${esc(v.tema)}</td></tr>`; lastT = v.tema; }
+        if (V.editId === v.id) return grp + `<tr><td><input id="eFr" value="${esc(v.fr)}" aria-label="Francese"><select id="eG" class="inp" style="margin-top:4px;padding:4px 6px" aria-label="Genere"><option value="">—</option><option value="m"${v.genere==='m'?' selected':''}>masc.</option><option value="f"${v.genere==='f'?' selected':''}>femm.</option><option value="pl"${v.genere==='pl'?' selected':''}>plur.</option></select></td><td><input id="eIt" value="${esc(v.it)}" aria-label="Italiano"></td><td><input id="eEx" value="${esc(v.ex_fr)}" placeholder="frase francese" aria-label="Esempio francese"><input id="eExIt" value="${esc(v.ex_it)}" placeholder="traduzione" style="margin-top:4px" aria-label="Esempio italiano"></td><td class="act"><button class="btn sm primary" id="eSave" type="button">Salva</button> <button class="btn sm" id="eCancel" type="button">Annulla</button></td></tr>`;
+        const c = gcls(v.genere);
+        return grp + `<tr>
+          <td class="fr ${V.hideFr ? 'hidecol' : ''}" data-reveal><span class="${c ? 'c-' + c : ''}">${esc(v.fr)}</span><small>${[v.tipo, glabel(v.genere)].filter(Boolean).join(' · ')}</small></td>
+          <td class="it ${V.hideIt ? 'hidecol' : ''}" data-reveal><span>${esc(v.it)}</span></td>
+          <td class="ex">${v.ex_fr ? `<i>${esc(v.ex_fr)}</i><br>${esc(v.ex_it)}` : ''}</td>
+          <td class="act">
+            <button class="icbtn" type="button" data-say="${esc(v.fr)}" aria-label="Ascolta ${esc(v.fr)}">${IC.speak}</button>
+            <button class="icbtn${k.has(v.id) ? ' on' : ''}" type="button" data-kn="${v.id}" aria-label="Segna come imparato" title="Imparato">${IC.star}</button>
+            ${e.isExample ? '' : `<button class="icbtn" type="button" data-ed="${v.id}" aria-label="Modifica" title="Modifica">${IC.edit}</button>
+            <button class="icbtn${V.delArm === v.id ? ' armed' : ''}" type="button" data-dl="${v.id}" aria-label="Elimina" title="${V.delArm === v.id ? 'Clicca di nuovo per eliminare' : 'Elimina'}">${IC.del}</button>`}
+          </td></tr>`;
+      }).join('') : `<tr><td colspan="4" class="empty">${e.vocab.length ? 'Nessun vocabolo corrisponde ai filtri.' : 'In questa étape non ci sono vocaboli.'}</td></tr>`}
+      </tbody></table>
+    </div>`;
+  p.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { V.tema = b.dataset.t; renderAll(); });
+  const vq = $('#vq'); vq.oninput = () => { V.q = vq.value; const pos = vq.selectionStart; renderAll(); const n = $('#vq'); n.focus(); n.setSelectionRange(pos, pos); };
+  $('#hFr').onchange = ev => { V.hideFr = ev.target.checked; renderAll(); };
+  $('#hIt').onchange = ev => { V.hideIt = ev.target.checked; renderAll(); };
+  $('#oNew').onchange = ev => { V.onlyNew = ev.target.checked; renderAll(); };
+  p.querySelectorAll('.hidecol').forEach(td => td.onclick = () => td.classList.remove('hidecol'));
+  p.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+  p.querySelectorAll('[data-kn]').forEach(b => b.onclick = () => { setKnown(e.id, b.dataset.kn, !known(e.id).has(b.dataset.kn)); renderAll(); });
+  p.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { V.editId = b.dataset.ed; renderAll(); setTimeout(() => $('#eFr') && $('#eFr').focus(), 20); });
+  p.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
+    if (V.delArm !== b.dataset.dl) { V.delArm = b.dataset.dl; renderAll(); return; }
+    e.vocab = e.vocab.filter(x => x.id !== b.dataset.dl); V.delArm = null; await persist(e); renderAll();
+  });
+  if (V.editId) {
+    $('#eSave').onclick = async () => {
+      const v = e.vocab.find(x => x.id === V.editId);
+      if (v) { v.fr = $('#eFr').value.trim() || v.fr; v.it = $('#eIt').value.trim() || v.it; v.genere = $('#eG').value; v.ex_fr = $('#eEx').value.trim(); v.ex_it = $('#eExIt').value.trim(); await persist(e); }
+      V.editId = null; renderAll();
+    };
+    $('#eCancel').onclick = () => { V.editId = null; renderAll(); };
+  }
+}
+
+/* ---------- Flashcard ---------- */
+function paneFc(e, p){
+  const tl = temi(e); const k = known(e.id);
+  const build = () => { V.fc.done = false; V.fc.list = shuffle(e.vocab.filter(v => (!V.tema || v.tema === V.tema) && (!V.onlyNew || !k.has(v.id)))); V.fc.i = 0; V.fc.flip = false; };
+  if (!V.fc.done && (!V.fc.list.length || V.fc.list.some(x => !e.vocab.includes(x)))) build();
+  const L = V.fc.list, c = V.fc.done ? null : L[V.fc.i];
+  p.innerHTML = `
+    <div class="row" style="margin-top:14px">
+      <div class="chips">${tl.length > 1 ? `<button class="chip" type="button" data-t="" aria-pressed="${!V.tema}">Tutti</button>` + tl.map(([t]) => `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${V.tema === t}">${esc(t)}</button>`).join('') : ''}</div>
+    </div>
+    <div class="row split" style="margin-top:10px">
+      <div class="seg" role="group" aria-label="Lato visibile"><button type="button" data-d="1" aria-pressed="${V.fc.frFirst}">Francese → Italiano</button><button type="button" data-d="0" aria-pressed="${!V.fc.frFirst}">Italiano → Francese</button></div>
+      <label class="chk"><input type="checkbox" id="oNew2" ${V.onlyNew ? 'checked' : ''}> Solo da imparare</label>
+    </div>
+    <div class="fc-area" style="margin-top:16px">
+      ${c ? (() => {
+        const g = gcls(c.genere);
+        const fr = `<div class="fc-word ${g ? 'c-' + g : ''}">${esc(c.fr)}</div><div class="fc-sub">${[c.tipo, glabel(c.genere)].filter(Boolean).join(' · ')}</div>${c.ex_fr ? `<div class="fc-ex">${esc(c.ex_fr)}</div>` : ''}`;
+        const it = `<div class="fc-word">${esc(c.it)}</div>${c.ex_it ? `<div class="fc-ex">${esc(c.ex_it)}</div>` : ''}`;
+        return `<button class="fc${V.fc.flip ? ' flip' : ''}" id="fcCard" type="button" aria-label="Gira la carta"><div class="fc-in">
+          <div class="face ${V.fc.frFirst ? (g ? 'g-' + g : '') : ''}"><span class="fc-corner">${esc(c.tema)}</span>${V.fc.frFirst ? fr : it}<span class="fc-tap">Clicca o premi spazio per girare</span></div>
+          <div class="face back ${!V.fc.frFirst ? (g ? 'g-' + g : '') : ''}"><span class="fc-corner">${esc(c.tema)}</span>${V.fc.frFirst ? it : fr}</div>
+        </div></button>
+        <div class="fc-bar">
+          <button class="btn" id="fcPrev" type="button" ${V.fc.i ? '' : 'disabled'}>Indietro</button>
+          <button class="btn" id="fcSay" type="button">${IC.speak} Ascolta</button>
+          <button class="btn badb" id="fcNo" type="button">Da ripassare</button>
+          <button class="btn okb" id="fcYes" type="button">${IC.check} Lo so</button>
+        </div>
+        <div class="ptext">${V.fc.i + 1} / ${L.length}${k.has(c.id) ? ' · già imparato' : ''}</div>`;
+      })() : `<div class="done-card"><div class="big">${L.length ? 'Fatto!' : '—'}</div><p class="muted">${e.vocab.length ? 'Nessuna carta con questi filtri. Togli «Solo da imparare» o scegli un altro tema.' : 'In questa étape non ci sono vocaboli.'}</p></div>`}
+            <button class="btn" id="fcMix" type="button">Mescola e ricomincia</button>
+    </div>`;
+  p.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { V.tema = b.dataset.t; build(); renderAll(); });
+  p.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { V.fc.frFirst = b.dataset.d === '1'; V.fc.flip = false; renderAll(); });
+  $('#oNew2').onchange = ev => { V.onlyNew = ev.target.checked; build(); renderAll(); };
+  $('#fcMix').onclick = () => { build(); renderAll(); };
+  if (!c) return;
+  const next = () => { V.fc.i++; V.fc.flip = false; if (V.fc.i >= L.length) V.fc.done = true; renderAll(); };
+  $('#fcCard').onclick = () => { V.fc.flip = !V.fc.flip; $('#fcCard').classList.toggle('flip', V.fc.flip); };
+  $('#fcSay').onclick = () => say(c.fr);
+  $('#fcPrev').onclick = () => { V.fc.i = Math.max(0, V.fc.i - 1); V.fc.flip = false; renderAll(); };
+  $('#fcYes').onclick = () => { setKnown(e.id, c.id, true); next(); };
+  $('#fcNo').onclick = () => { setKnown(e.id, c.id, false); next(); };
+}
+document.addEventListener('keydown', ev => {
+  if (S.tab !== 'fc' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
+  const c = $('#fcCard'); if (!c) return;
+  if (ev.key === ' ') { ev.preventDefault(); c.click(); }
+  if (ev.key === 'ArrowRight') $('#fcYes').click();
+  if (ev.key === 'ArrowLeft') $('#fcNo').click();
+});
+
+/* ---------- Verbi ---------- */
+const PRON = /^(je |j'|tu |il\/elle\/on |il\/elle |il |elle |on |nous |vous |ils\/elles |ils |elles |que je |que j'|que tu |qu'il |que nous |que vous |qu'ils )/i;
+function splitForm(f){ const s = String(f).trim(); const m = s.match(PRON); return m ? [m[0], s.slice(m[0].length)] : ['', s]; }
+function paneVerbi(e, p){
+  if (!e.verbs.length) { p.innerHTML = `<div class="empty">In questa étape non ci sono verbi da coniugare. I verbi delle liste si trovano tra i vocaboli.</div>`; return; }
+  p.innerHTML = `<p class="muted" style="margin:14px 0 12px">Clicca sull'altoparlante per sentire la forma. In «Esercizi → Coniuga» puoi allenarti a scriverle.</p><div class="verbs">${e.verbs.map(v => {
+    const tn = Object.keys(v.tempi); const t = V.verbT[v.id] && v.tempi[V.verbT[v.id]] ? V.verbT[v.id] : tn[0];
+    return `<article class="verb">
+      <div class="verb-h"><div><b>${esc(v.inf)}</b><p>${esc(v.it)}</p></div>
+        <div class="row" style="gap:4px">${v.gruppo ? `<span class="chipx">${esc(v.gruppo)}° gruppo</span>` : ''}${v.aux ? `<span class="chipx">aus. ${esc(v.aux)}</span>` : ''}</div>
+        <button class="mini" type="button" data-say="${esc(v.inf)}" aria-label="Ascolta ${esc(v.inf)}">${IC.speak}</button></div>
+      ${tn.length > 1 ? `<div class="tns">${tn.map(x => `<button type="button" data-v="${v.id}" data-tn="${esc(x)}" aria-pressed="${x === t}">${esc(x)}</button>`).join('')}</div>` : `<div class="tns"><span class="lbl">${esc(t)}</span></div>`}
+      <ul class="conj">${v.tempi[t].map(f => { const [pr, rest] = splitForm(f); return `<li><span><em>${esc(pr)}</em><b>${esc(rest)}</b></span><button class="mini" type="button" data-say="${esc(f)}" aria-label="Ascolta ${esc(f)}">${IC.speak}</button></li>`; }).join('')}</ul>
+      ${v.nota ? `<div class="vnote">${esc(v.nota)}</div>` : ''}
+    </article>`;
+  }).join('')}</div>`;
+  p.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+  p.querySelectorAll('[data-tn]').forEach(b => b.onclick = () => { V.verbT[b.dataset.v] = b.dataset.tn; renderAll(); });
+}
+
+/* ---------- Grammatica ---------- */
+const safeRich = s => esc(s).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+function paneGram(e, p){
+  if (!e.grammar.length) { p.innerHTML = `<div class="empty">In questa étape non ci sono argomenti di grammatica.</div>`; return; }
+  p.innerHTML = `<div class="gram" style="margin-top:14px">${e.grammar.map(g => `
+    <article class="gcard">
+      <h3>${esc(g.titolo)}</h3>
+      ${g.spiegazione ? `<p>${safeRich(g.spiegazione)}</p>` : ''}
+      ${g.regole.length ? `<ul>${g.regole.map(r => `<li>${safeRich(r)}</li>`).join('')}</ul>` : ''}
+      ${g.esempi.length ? `<div class="tbl-wrap"><table class="extbl"><tbody>${g.esempi.map(x => `<tr><td>${esc(x[0])} <button class="mini" type="button" data-say="${esc(x[0])}" aria-label="Ascolta">${IC.speak}</button></td><td>${esc(x[1] || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <div class="row">${g.esercizi.length ? `<button class="btn primary sm" type="button" data-gx="${g.id}">Esercitati (${g.esercizi.length} esercizi)</button>` : ''}
+      ${e.isExample ? '' : `<button class="btn sm danger${V.delArm === g.id ? ' armed' : ''}" type="button" data-gdl="${g.id}">${IC.del} ${V.delArm === g.id ? 'Conferma' : 'Togli argomento'}</button>`}</div>
+    </article>`).join('')}</div>`;
+  p.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
+  p.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { S.tab = 'ex'; V.exMode = 'gram'; V.exOpt.gram = b.dataset.gx; V.ex = null; renderAll(); startEx(e); });
+  p.querySelectorAll('[data-gdl]').forEach(b => b.onclick = async () => {
+    if (V.delArm !== b.dataset.gdl) { V.delArm = b.dataset.gdl; renderAll(); return; }
+    e.grammar = e.grammar.filter(x => x.id !== b.dataset.gdl); V.delArm = null; await persist(e); renderAll();
+  });
+}
+
+/* ---------- Esercizi ---------- */
+function exModes(e){
+  const m = [];
+  if (e.vocab.length >= 2) m.push(['quiz','Quiz vocaboli']);
+  if (e.vocab.length) m.push(['scrivi','Scrivi in francese']);
+  if (e.verbs.length) m.push(['coniuga','Coniuga i verbi']);
+  if (e.grammar.some(g => g.esercizi.length)) m.push(['gram','Grammatica']);
+  return m;
+}
+function buildItems(e){
+  const o = V.exOpt, n = o.n || 10;
+  const pool = e.vocab.filter(v => !o.tema || v.tema === o.tema);
+  const cut = a => n === 'all' ? a : a.slice(0, n);
+  if (V.exMode === 'quiz') {
+    const dir = o.dir || 'fr';
+    return cut(shuffle(pool)).map(v => {
+      const same = e.vocab.filter(x => x.id !== v.id && (x.tipo === v.tipo || !v.tipo));
+      const others = shuffle(same.length >= 3 ? same : e.vocab.filter(x => x.id !== v.id)).slice(0, 3);
+      const right = dir === 'fr' ? v.it : v.fr;
+      const opts = shuffle([v, ...others]).map(x => dir === 'fr' ? x.it : x.fr);
+      return { kind: 'mc', show: dir === 'fr' ? v.fr : v.it, sub: dir === 'fr' ? 'Che cosa significa?' : 'Come si dice in francese?', speak: dir === 'fr' ? v.fr : '', opts, ans: opts.indexOf(right), sol: right, g: v.genere, label: v.fr + ' = ' + v.it };
+    });
+  }
+  if (V.exMode === 'scrivi') return cut(shuffle(pool)).map(v => ({ kind: 'write', show: v.it, sub: 'Scrivi in francese' + (v.genere ? ' (con l\'articolo)' : ''), ans: v.fr.replace(/\s*\/\s*/g, '|'), alt: [], sol: v.fr, speakAfter: v.fr, label: v.it + ' = ' + v.fr }));
+  if (V.exMode === 'coniuga') {
+    const tn = o.tempo || '';
+    const items = [];
+    e.verbs.forEach(v => Object.entries(v.tempi).forEach(([t, fs]) => { if (tn && t !== tn) return; fs.forEach(f => { const [pr, rest] = splitForm(f); if (rest) items.push({ kind: 'write', show: (pr ? pr.trim() + ' ___' : '___'), sub: `${v.inf} (${v.it}) · ${t}`, ans: rest, alt: [], sol: f, speakAfter: f, label: f }); }); }));
+    return cut(shuffle(items));
+  }
+  const gs = e.grammar.filter(g => !o.gram || g.id === o.gram);
+  const its = [];
+  gs.forEach(g => g.esercizi.forEach(x => {
+    if (x.tipo === 'scelta') its.push({ kind: 'mc', show: x.domanda, sub: g.titolo, opts: x.opzioni.map(String), ans: +x.corretta || 0, sol: x.opzioni[+x.corretta || 0], it: x.it, label: x.domanda + ' → ' + x.opzioni[+x.corretta || 0] });
+    else its.push({ kind: 'write', show: x.domanda, sub: (x.tipo === 'traduci' ? 'Traduci in francese · ' : 'Completa · ') + g.titolo, ans: x.risposta, alt: x.alt || [], sol: x.risposta, it: x.tipo === 'traduci' ? '' : x.it, label: x.domanda + ' → ' + x.risposta });
+  }));
+  return cut(shuffle(its));
+}
+function startEx(e){ const items = buildItems(e); V.ex = { items, i: 0, ok: 0, wrong: [], state: null }; renderAll(); }
+function paneEx(e, p){
+  const modes = exModes(e);
+  if (!modes.length) { p.innerHTML = '<div class="empty">Non ci sono ancora contenuti per gli esercizi.</div>'; return; }
+  if (!modes.find(m => m[0] === V.exMode)) V.exMode = modes[0][0];
+  const o = V.exOpt, tl = temi(e);
+  const tenses = [...new Set(e.verbs.flatMap(v => Object.keys(v.tempi)))];
+  let setup = `<div class="setup">`;
+  if (V.exMode === 'quiz' || V.exMode === 'scrivi') setup += tl.length > 1 ? `<label>Tema <select id="xTema"><option value="">Tutti</option>${tl.map(([t]) => `<option${o.tema === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : '';
+  if (V.exMode === 'quiz') setup += `<label>Direzione <select id="xDir"><option value="fr"${o.dir !== 'it' ? ' selected' : ''}>francese → italiano</option><option value="it"${o.dir === 'it' ? ' selected' : ''}>italiano → francese</option></select></label>`;
+  if (V.exMode === 'coniuga' && tenses.length > 1) setup += `<label>Tempo <select id="xTempo"><option value="">Tutti</option>${tenses.map(t => `<option${o.tempo === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  if (V.exMode === 'gram') setup += `<label>Argomento <select id="xGram"><option value="">Tutti</option>${e.grammar.filter(g => g.esercizi.length).map(g => `<option value="${g.id}"${o.gram === g.id ? ' selected' : ''}>${esc(g.titolo)}</option>`).join('')}</select></label>`;
+  setup += `<label>Domande <select id="xN">${[10, 20, 'all'].map(n => `<option value="${n}"${String(o.n || 10) === String(n) ? ' selected' : ''}>${n === 'all' ? 'tutte' : n}</option>`).join('')}</select></label><button class="btn primary" id="xGo" type="button">${V.ex ? 'Ricomincia' : 'Inizia'}</button></div>`;
+  p.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;margin-top:14px;align-items:center">
+    <div class="seg" role="group" aria-label="Tipo di esercizio">${modes.map(([id, l]) => `<button type="button" data-m="${id}" aria-pressed="${V.exMode === id}">${l}</button>`).join('')}</div>
+    ${setup}<div id="exBox" style="width:100%"></div></div>`;
+  p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { V.exMode = b.dataset.m; V.ex = null; renderAll(); });
+  const bind = (id, key, num) => { const el = $(id); if (el) el.onchange = () => { o[key] = num && el.value !== 'all' ? +el.value : el.value; V.ex = null; renderAll(); }; };
+  bind('#xTema', 'tema'); bind('#xDir', 'dir'); bind('#xTempo', 'tempo'); bind('#xGram', 'gram'); bind('#xN', 'n', true);
+  $('#xGo').onclick = () => startEx(e);
+  renderExItem(e);
+}
+function renderExItem(e){
+  const box = $('#exBox'); const X = V.ex;
+  if (!X) { box.innerHTML = '<p class="muted" style="text-align:center">Scegli le opzioni e premi «Inizia».</p>'; return; }
+  if (!X.items.length) { box.innerHTML = '<div class="empty">Nessuna domanda con queste opzioni.</div>'; return; }
+  if (X.i >= X.items.length) {
+    const pct = Math.round(X.ok / X.items.length * 100);
+    box.innerHTML = `<div class="ex-card"><div class="done-card"><div class="big">${X.ok} / ${X.items.length}</div><p>${pct >= 90 ? 'Bravissimo!' : pct >= 70 ? 'Bene, ancora un piccolo ripasso.' : 'Ripassa e riprova: migliora ogni volta.'}</p>
+      ${X.wrong.length ? `<span class="lbl">Da ripassare</span><div class="mistakes">${X.wrong.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
+      <div class="row" style="justify-content:center">${X.wrong.length ? '<button class="btn" id="xRedo" type="button">Rifai solo gli errori</button>' : ''}<button class="btn primary" id="xAgain" type="button">Nuovo giro</button></div></div></div>`;
+    $('#xAgain').onclick = () => startEx(e);
+    if ($('#xRedo')) $('#xRedo').onclick = () => { const w = new Set(X.wrongItems); V.ex = { items: shuffle(X.items.filter(it => w.has(it))), i: 0, ok: 0, wrong: [], state: null }; renderExItem(e); };
+    return;
+  }
+  const it = X.items[X.i];
+  const head = `<div class="progress" style="max-width:640px"><i style="width:${X.i / X.items.length * 100}%"></i></div><div class="ptext">Domanda ${X.i + 1} di ${X.items.length} · corrette ${X.ok}</div>`;
+  const g = gcls(it.g);
+  const prompt = `<div class="ex-prompt"><span class="tag">${esc(it.sub)}</span><div class="fc-word ${V.exMode === 'quiz' && V.exOpt.dir !== 'it' && g ? 'c-' + g : ''}">${esc(it.show)}</div>${it.it ? `<span class="muted">${esc(it.it)}</span>` : ''}${it.speak ? `<button class="btn sm" id="xSay" type="button">${IC.speak} Ascolta</button>` : ''}</div>`;
+  if (it.kind === 'mc') {
+    box.innerHTML = `<div class="ex-card">${head}${prompt}<div class="opts">${it.opts.map((op, i) => `<button class="opt" type="button" data-o="${i}">${esc(op)}</button>`).join('')}</div><div id="xFb" style="width:100%"></div></div>`;
+    box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+      const ch = +b.dataset.o, right = ch === it.ans;
+      box.querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (+x.dataset.o === it.ans) x.classList.add('ok'); });
+      if (!right) b.classList.add('bad');
+      finish(e, right, it);
+    });
+  } else {
+    box.innerHTML = `<div class="ex-card">${head}${prompt}
+      <input class="answer" id="xAns" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="La tua risposta">
+      <div class="keys">${['é','è','ê','ë','à','â','ç','î','ï','ô','ù','û','œ',"'"].map(c => `<button class="key" type="button" data-k="${c}">${c}</button>`).join('')}</div>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="xCheck" type="button">Controlla</button><button class="btn" id="xSkip" type="button">Non lo so</button></div>
+      <div id="xFb" style="width:100%"></div></div>`;
+    const inp = $('#xAns'); inp.focus();
+    box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const s = inp.selectionStart, en = inp.selectionEnd; inp.value = inp.value.slice(0, s) + b.dataset.k + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + 1, s + 1); });
+    const go = skip => {
+      if (X.state) return;
+      const r = skip ? 'bad' : check(inp.value, it.ans, it.alt);
+      inp.classList.add(r); inp.readOnly = true;
+      box.querySelectorAll('.key,#xCheck,#xSkip').forEach(b => b.disabled = true);
+      finish(e, r !== 'bad', it, r);
+    };
+    $('#xCheck').onclick = () => go(false); $('#xSkip').onclick = () => go(true);
+    inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); X.state ? next(e) : go(false); } };
+  }
+  if ($('#xSay')) $('#xSay').onclick = () => say(it.speak);
+}
+function finish(e, right, it, r){
+  const X = V.ex; X.state = 'done';
+  if (right) X.ok++; else { X.wrong.push(it.label); (X.wrongItems = X.wrongItems || []).push(it); }
+  const fb = $('#xFb');
+  const sol = `<span class="sol">${esc(it.sol)}</span>`;
+  fb.innerHTML = `<div class="fb ${r === 'near' ? 'mid' : right ? 'ok' : 'bad'}">${r === 'near' ? 'Quasi giusto: controlla gli accenti → ' + sol : right ? 'Giusto!' + (it.kind === 'write' ? ' ' + sol : '') : 'Risposta giusta: ' + sol}</div>
+    <div class="row" style="justify-content:center;margin-top:10px">${it.speakAfter ? `<button class="btn sm" id="xSay2" type="button">${IC.speak} Ascolta</button>` : ''}<button class="btn primary" id="xNext" type="button">Avanti</button></div>`;
+  if ($('#xSay2')) $('#xSay2').onclick = () => say(it.speakAfter);
+  $('#xNext').onclick = () => next(e); $('#xNext').focus();
+}
+function next(e){ V.ex.i++; V.ex.state = null; renderExItem(e); }
+
+/* ================= avvio ================= */
+$('#wNew').onclick = () => openCreator(null);
+(async () => {
+  renderAll();
+  $('#storeTag').textContent = 'Caricamento…';
+  await initStore();
+  S.cur = S.etapes.length ? S.etapes[S.etapes.length - 1].id : 'esempio';
+  renderAll();
+})();
+})();
+</script>
+
+</body></html>

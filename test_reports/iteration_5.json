@@ -1,0 +1,26 @@
+{
+  "summary": "Iteration 5: frontend-only retest of 'Rigenera Dashboard' (backend skipped as requested). The fixes from iteration 4 work. ?modifica=<lab_editable id> opens the dashboard in the lab's dash view, with its image and the lab-edit-banner (messages: edudash-ready, then edudash-opened). Edit, then export: the update box appears and btn-export-update returns PUT 200, and the viewer shows the new title. btn-lab-stop-edit clears ?modifica, the banner disappears, there is no stale refetch, the iframe goes back to lab home and the export dialog has no update box. Verbi Tedeschi shows exactly one toast 'non è stata creata col Laboratorio'. A bogus id shows exactly one toast 'Dashboard non trovata'. A simulated edudash-open-failed clears the target and shows one toast. Repeat edits reuse edit_<id>: no duplicates in 'Le mie dashboard'. Regression OK: create flow (example, export, save; lab_editable=true, kind pronta), btn-edit-in-lab only on lab_editable cards and hidden for students, viewer, Strumenti tab. NEW BUG (HIGH): a race on repeat open. If the subject dashboard was updated after the lab's library copy edit_<id> was written, the first reopen shows the OLD library copy, not the current content.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "shim.js edudash-open handler", "issue": "Stale content on reopen. The lab's library onSnapshot has already rendered button[data-open=edit_<id>] from the OLD kv doc. The shim writes the new doc, then finds the existing button and clicks it at once, before the async snapshot refetch updates the lab's `library` array. So the lab click handler (library.find) opens the stale data. Reproduced: I set the dashboard HTML title to 'V3' via PUT /html. The first ?modifica open showed 'Modificata' (the old copy) in the dash view and in the editor; the second open showed 'V3'. The teacher could then edit stale content, and 'Aggiorna questa dashboard' would overwrite the newer version.", "selector": "[data-testid=lab-iframe] button[data-open=edit_<id>]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "HIGH: in shim.js edudash-open, wait for the library to re-render with fresh data before clicking. For example, capture `old = document.querySelector('button[data-open=\"'+docId+'\"]')` BEFORE the docRef.set, then poll until a button exists and `b !== old` (renderLibrary replaces innerHTML, so each fresh snapshot creates new nodes). Or delete edit_<id> first and wait for the button to disappear, then set it and wait for it to appear."
+  ],
+  "critical_code_review_comments": [
+    "shim.js calls notify('dashboards') right after docRef.set, which already notifies. The result is a redundant double refetch (harmless).",
+    "Opening a dashboard writes its images into the lab kv 'images' collection, and they are never cleaned up when the edit ends. The edit_<id> library entries also persist in 'Le mie dashboard' after the subject dashboard is deleted (minor clutter)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped", "frontend": "~92% (all requested checks pass; 1 new race bug on reopen after external update)"},
+  "test_credentials": "docente@scuola.ch / Docente2026!",
+  "seed_data_creation": "Created and deleted by id: dashboard TEST_Rigenera5 (0af04e44-4ab4-4c87-ad00-a3ca90a2cca8). I also deleted the lab kv docs my runs created: dashboards/edit_0af04e44... and images/i_esempio_ciclo (createdAt from this run). The lab kv was empty before. Seeded dashboards and the lab HTML were not touched.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Lab id 43a1fd7c-8d2c-4411-9caf-54e1997cd8a4. Storia class 55dc6fe3-fd43-457b-80ff-c5ce6494dad2, subject 31beb8d7-655b-4202-86cf-8492a8bc1ae6. Set localStorage export-class/export-subject to preselect them in the export dialog. To reproduce the race: open ?modifica=<id> once (this writes edit_<id>), change the HTML via curl PUT /api/dashboards/<id>/html (sed the title), then reopen. Without the fix, the #v-dash h1 shows the old title. Use a MutationObserver init script to capture sonner toasts, because they disappear after about 4s."
+}

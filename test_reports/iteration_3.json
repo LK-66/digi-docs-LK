@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 3: tested the Laboratorio docente feature. Backend pytest: 29/29 pass, including 8 new tests in test_lab.py. Checked end to end in the UI: a not-logged-in visit to /docente/laboratorio redirects to /docente; after login the btn-open-lab button opens the lab page with the iframe; the in-lab #export button reads 'Salva in una materia'. Ran one real AI generation: uploaded a 375-word Italian .docx about 'Il ciclo dell'acqua' and the dashboard was generated in about 50s (Leggi 7, Infografica, Glossario, Flashcard, Quiz, V/F). For the save flows I used the lab's built-in example dashboard, not the generated one, to avoid a second AI run. In-lab Salva worked (status 'Salvata', the entry appeared in Le mie dashboard). Export opened export-save-dialog: title prefilled from <title>, classes 1ª-4ª media, subjects filtered by class, Save disabled until a subject is chosen. Save created a 'pronta' dashboard (POST 200), and the toast's 'Apri' button opened /dashboard/{id}, which shows the generated dashboard standalone with no export button. The lab is not in /api/dashboards, in any subject, or in search, and students do not see btn-open-lab. btn-lab-replace opens the Aggiorna versione dialog (not submitted). Regression passed for class tabs, search, opening the viewer and btn-lab-back.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/dashboards/{lab_id}, GET /api/dashboards/{lab_id}/html, GET /api/kv/{lab_id}?c=dashboards", "issue": "These are public (no auth). Anyone with the lab id can open the lab in /dashboard/{lab_id} and read the teacher's lab library (drafts). Only /api/lab is admin-only. Consider requiring admin when kind == 'laboratorio' (or returning 404 to non-admins) on these routes."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Lab export -> ExportSaveDialog", "issue": "Inside the iframe the lab still shows the toast 'File pronto: il-ciclo-dell-acqua.html' when the parent dialog opens. This is misleading because nothing was downloaded yet. The shim's downloads.save resolves right away, before the dialog completes.", "affected_selectors": ["#export", "[data-testid=export-save-dialog]"]}
+    ],
+    "design_issues": [
+      {"screen": "ExportSaveDialog", "issues": ["Class always defaults to the first class (and briefly shows 'Scegli…' while /classes loads). It ignores the class chosen in the lab (e.g. 2ª media). Optional: pass the class/subject hints through the postMessage, or keep the last-used class/subject."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_lab.py", "/app/backend/tests/test_school_dashboards.py", "/app/backend/tests/test_classes_replace.py", "/app/test_reports/pytest/pytest_results_iter3.xml"],
+  "action_items": [
+    "Optional: protect the lab dashboard (kind=laboratorio) on the public GET /api/dashboards/{id}, /html and /kv routes",
+    "Optional: suppress the iframe's 'File pronto' toast when the export goes to the parent dialog (e.g. shim sets a flag, or the lab checks for an in-app context)",
+    "Optional: preselect the class in ExportSaveDialog from the generated dashboard's level"
+  ],
+  "critical_code_review_comments": [
+    "shim.js relabels #export only when #dashjs exists. Exported HTML has no #dashjs or #export, so saved dashboards correctly show no export button (verified).",
+    "useIframeExport checks e.origin against the BACKEND origin. That is correct here because frontend and backend share one origin.",
+    "The seed creates the lab only if none exists (idempotent). The lab has subject_id='' so it never appears in subject counts."
+  ],
+  "updated_files": ["/app/backend/tests/test_lab.py (new)"],
+  "success_rate": {"backend": "100% (29/29)", "frontend": "100% of requested flows"},
+  "test_credentials": "docente@scuola.ch / Docente2026!",
+  "seed_data_creation": "None left behind. The TEST_Ciclo export lab dashboard (c7382fe6...) and the lab library kv doc mw5c4b9wh6elx46h were deleted by id. The AI-generated dashboard was never saved. Seeded dashboards were not modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The lab iframe is [data-testid=lab-iframe]. Inside it: #file (file input), #create, #v-dash (the generated view), #save (lab library), #back, #lib, #export. The library's example has an 'Apri' button, which lets you test export/save without AI. The export dialog's subject options are [data-testid^=subject-option-]. Lab id: GET /api/lab (admin). The lab library is kv collection 'dashboards' under the lab id. One AI generation from a .docx took ~50s.",
+  "rca of the issue": "Not applicable. No functional bugs found."
+}

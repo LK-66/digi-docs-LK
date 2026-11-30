@@ -1,0 +1,42 @@
+{
+  "summary": "Iteration 7: tested the Materiali feature end to end (backend and UI). Backend: 11 of 12 new material tests pass. Upload (pdf/png/jpg/jpeg/webp), admin-only access (anon gets 401), bad extension 400, file over 20MB 400, bad tag 422, empty title 400, dashboard from another subject 400, list/all/get, file served inline with the right content-type and as attachment with ?download=1, PATCH (moving the subject clears the link), soft DELETE (then 404 on get and on file), subject delete blocked while it has materials, and material_count all work. One failure: a material whose linked dashboard was deleted can no longer be edited. UI: upload dialog with several files (a .txt is dropped with a toast; add/remove items, editable titles, tag and dashboard selects), cards (image thumbnail or PDF icon, tag, size, linked dashboard), the 4 tag filters plus the empty message, the 'N allegati' button on the dashboard card (sets the dashboard chip; the clear button removes it), the viewer (image loads; PDF uses <object> and shows the fallback in headless Chromium; Stampa opens a new tab; Scarica downloads), edit (title/tag/unlink, move to a Strumenti subject with the warning note), delete with confirm, student view (no admin buttons, can open and download), home search by title and by tag ('mappa') leading to /materia/<sid>?materiale=<id> with the viewer opening by itself, and mobile layout. Two bugs found, listed below.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "PATCH /api/materials/{id}", "issue": "When the linked dashboard is soft-deleted (or moved to another subject), any PATCH, even title only, fails with 404 'Dashboard non trovata' (or 400 for a moved dashboard). The cause is check_dashboard(upd.get('dashboard_id', m['dashboard_id'])), which re-checks the old stored link on every PATCH. DELETE /api/dashboards and PATCH dashboard subject_id also don't clear materials.dashboard_id. Fix: only check dashboard_id when it is in the request, and/or clear materials.dashboard_id when a dashboard is deleted or moved. In the UI the edit dialog shows an empty 'Collega' select and Salva gives the toast 'Dashboard non trovata'; the user has to pick 'Nessuna' by hand first.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/subjects/{sid}/materials", "issue": "The whole file is read into memory before the 20MB check, so very large uploads are held in RAM in full. Consider a streaming or size check first (low priority)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MaterialsSection deep link (?materiale=<id>)", "issue": "After you arrive from search (URL has ?materiale=), close the viewer and then edit, delete or upload anything (anything that calls onChanged/load), the viewer opens again by itself. The effect on [openId, materials] runs again every time materials reload and the query param is never removed. Fix: remove the 'materiale' search param when the viewer opens or closes (setSearchParams), or open it only once with a ref.", "selector": "[data-testid='material-viewer']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Upload, partial failure", "issue": "If some files in a batch fail, the dialog stays open with ALL items, including the ones that uploaded. Clicking Carica again uploads those a second time. Remove the files that succeeded from the list.", "affected_selectors": ["[data-testid='btn-submit-materials']"]}
+    ],
+    "design_issues": [
+      {"screen": "Material viewer, PDF", "issues": ["<object> PDF embed doesn't render on mobile Safari/Android or in headless Chromium; the fallback text is shown instead. That is fine, but on mobile you could open the PDF in a new tab directly."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_materials.py", "/app/backend/tests/ui_setup_materials.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix PATCH /api/materials/{id}: don't re-check the stored dashboard_id when the request doesn't change it, and clear the material links when a dashboard is deleted or moved to another subject",
+    "Remove the ?materiale= query param once the viewer has opened, so it doesn't reopen on every reload",
+    "Upload dialog: remove the items that uploaded successfully when other files in the batch fail",
+    "Update the stale regression test test_school_dashboards.py::test_seed_dashboards_present: the seed dashboard 'Conjugueur français' is no longer in the DB. The user seems to have deleted or replaced it (there are new dashboards 'Francais-ADOMA1' and 'VERBI Francese' from 2026-11-13). This testing run did not cause it."
+  ],
+  "critical_code_review_comments": [
+    "materials.py patch(): check_dashboard runs on the stored link, which causes the stale-link 404/400 described above",
+    "server.py delete_dashboard and dashboard PATCH subject_id leave materials.dashboard_id pointing at the old dashboard (no cascade)",
+    "MaterialsSection useEffect([openId, materials]) opens the viewer again on every data reload",
+    "Upload applies one tag and one dashboard link to every file in the batch; this is fine if intended, and each item can be edited afterwards"
+  ],
+  "updated_files": ["/app/backend/tests/test_materials.py", "/app/backend/tests/ui_setup_materials.py"],
+  "success_rate": {"backend": "92% (11/12 material tests; full suite 45/47, the other failure is a stale seed assertion)", "frontend": "90%"},
+  "seed_data_creation": "Created TEST_ subjects, a dashboard and materials (TEST_MatA/B, TEST_UIMat, TEST_UIStrum, TEST_UIDash) and deleted all of them by id afterwards. /api/materials is now [] and no seed data was changed.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `python /app/backend/tests/ui_setup_materials.py setup` (with REACT_APP_BACKEND_URL exported) to create TEST subjects A (1ª media), B (Strumenti) and dashboard D plus /tmp test files; `... cleanup` deletes them. test_materials.py::test_patch_after_linked_dashboard_deleted should pass once fixed. The class ids are hardcoded in ui_setup (1ª media 55dc6fe3-fd43-457b-80ff-c5ce6494dad2, Strumenti a26a191e-bb5e-433d-8b04-81fc1fa7240d). The edit dialog has 3 comboboxes: tag, subject (no testid on the SubjectSelect trigger inside the dialog, use [role=combobox] nth(1)), and dashboard.",
+  "rca of the issue": "Stale link: materials.py line 111 check_dashboard(upd.get('dashboard_id', m['dashboard_id']), sid) falls back to the stored id. dash_or_404 filters is_deleted=False, so a deleted dashboard gives a 404. Reproduce: upload a material linked to dashboard X, delete X, then PATCH {title:'y'} and get 404."
+}
